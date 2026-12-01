@@ -1,0 +1,19 @@
+# iOS test for the TapLab sample app (ios-sample/).
+appId: com.taplab.sample
+---
+- launchApp
+- assertVisible: "TapLab Sample"
+- takeScreenshot: ios-01-home
+- tapOn: "Counter"
+- tapOn: "Add one"
+- tapOn: "Add one"
+- assertVisible: "Count: 2"
+- takeScreenshot: ios-02-counter
+- launchApp
+- tapOn: "Form"
+- tapOn:
+    id: "nameField"
+- inputText: "Tester"
+- tapOn: "Say hello"
+- assertVisible: "Hello, Tester!"
+- takeScreenshot: ios-03-form

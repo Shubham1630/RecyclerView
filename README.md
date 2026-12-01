@@ -1,17 +1,20 @@
 # TapLab device tests
 
-Runs real Android emulator tests on GitHub Actions with [Maestro](https://maestro.mobile.dev).
+Real device testing on GitHub Actions — **20 Android emulators + 3 iOS simulators in parallel**.
 
-Each run boots emulators (Android 10 / API 29 and Android 13 / API 33), installs the APK,
-runs every flow in `flows/`, and uploads screenshots plus a JUnit report.
+## What runs on every device
+| Check | Needs a script? | What it finds |
+|---|---|---|
+| Install + cold start time | No | Install failures, slow launch |
+| **Auto-explorer** (`scripts/crawler.py`) | No | Taps every button on every reachable screen, types into fields, screenshots each new screen, catches crashes and freezes |
+| **Monkey** (800 random events) | No | Crashes under random use |
+| Maestro flows (`flows/<package>/`) | Yes | Your exact user journeys, e.g. login |
 
-## Run it
-- **Automatically:** every push to `main`.
-- **Manually with any APK:** Actions → *Device test* → *Run workflow* → paste a direct APK download URL.
+iOS jobs build `ios-sample/` and run `flows-ios/` on iPhone 16, iPhone SE and iPad simulators.
 
 ## Results
-Open the run → **Summary** for pass/fail, and **Artifacts** for screenshots (`01-home.png`, …) and `report.xml`.
+After each run, open the **`taplab-results`** branch: a page with a pass/fail table for all devices, every problem with its stack trace and screenshot, and screenshots from every device.
 
-## Test your own app
-Copy `flows/apidemos_smoke.yaml`, set `appId` to your package name, and write steps
-(`launchApp`, `tapOn`, `inputText`, `assertVisible`, `scroll`, `back`, `takeScreenshot`).
+## Test your own Android app
+Actions → **Device test** → **Run workflow** → paste a direct APK download URL.
+Optional: add Maestro flows in `flows/<your.package.name>/`.
