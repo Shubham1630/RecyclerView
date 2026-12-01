@@ -38,7 +38,8 @@ if [ -d "flows/$PKG" ]; then
   echo "== Scripted Maestro flows"
   maestro test "flows/$PKG" --format junit --output "$OUT/maestro.xml" > "$OUT/maestro.txt" 2>&1
   tail -n 20 "$OUT/maestro.txt"
-  find . -maxdepth 3 -name '*.png' -not -path './out/*' -exec mv {} "$OUT/shots/" \; 2>/dev/null
+  # takeScreenshot files land in the working folder or Maestro's test output folder
+  find . "$HOME/.maestro/tests" -name '*.png' -not -path './out/*' -not -name 'screenshot-*' -exec mv {} "$OUT/shots/" \; 2>/dev/null
   adb shell am force-stop "$PKG"
   # Maestro's driver holds the UiAutomation connection, which blocks uiautomator dump.
   for d in dev.mobile.maestro.test dev.mobile.maestro; do

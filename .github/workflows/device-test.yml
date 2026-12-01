@@ -206,7 +206,8 @@ jobs:
         run: |
           maestro --device "$UDID" test flows-ios --format junit --output out/maestro.xml > out/maestro.txt 2>&1 || true
           tail -n 30 out/maestro.txt
-          find . -maxdepth 2 -name '*.png' -not -path './out/*' -exec mv {} out/shots/ \;
+          find . "$HOME/.maestro/tests" -name '*.png' -not -path './out/*' -not -name 'screenshot-*' -exec mv {} out/shots/ \; 2>/dev/null || true
+          xcrun simctl io "$UDID" screenshot out/shots/ios-99-last.png || true
 
       - uses: actions/upload-artifact@v4
         if: always()
