@@ -33,8 +33,8 @@ jobs:
         include:
           - { api: 26, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
           - { api: 26, profile: "Nexus 5", name: "Nexus 5 (small)", slug: n5 }
-          - { api: 27, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 27, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc }
+          - { api: 27, profile: pixel_6,   name: "Pixel 6",   slug: p6, arch: x86 }
+          - { api: 27, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc, arch: x86 }
           - { api: 28, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
           - { api: 28, profile: pixel_3a,  name: "Pixel 3a",  slug: p3a }
           - { api: 29, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
@@ -86,7 +86,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: x86_64
+          arch: ${{ matrix.arch || 'x86_64' }}
           target: google_apis
           profile: ${{ matrix.profile }}
           disable-animations: true

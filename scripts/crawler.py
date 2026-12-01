@@ -85,12 +85,27 @@ def signature(root):
     return hashlib.md5("\n".join(sorted(parts)).encode()).hexdigest()[:10]
 
 
+def usable(n):
+    return (n.get("enabled") == "true" and n.get("package") == PKG and bounds(n)
+            and not SKIP.search(n.get("text", "") + " " + n.get("content-desc", "")))
+
+
 def clickables(root):
-    out = []
+    """Buttons and other clickable views, plus rows of lists (ListView/RecyclerView
+    rows are often not marked clickable because the list handles the tap)."""
+    out, seen, rows = [], set(), 0
     for n in nodes(root):
-        if (n.get("clickable") == "true" and n.get("enabled") == "true" and n.get("package") == PKG
-                and bounds(n) and not SKIP.search(n.get("text", "") + " " + n.get("content-desc", ""))):
+        if n.get("clickable") == "true" and usable(n) and id(n) not in seen:
             out.append(n)
+            seen.add(id(n))
+    for parent in root.iter("node"):
+        if parent.get("scrollable") != "true" or not re.search(r"List|Recycler|Grid|Scroll", parent.get("class", "")):
+            continue
+        for child in list(parent)[:8]:  # first rows only, to keep exploring broad
+            if usable(child) and id(child) not in seen and rows < 12:
+                out.append(child)
+                seen.add(id(child))
+                rows += 1
     return out
 
 

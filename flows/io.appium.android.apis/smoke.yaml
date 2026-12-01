@@ -1,10 +1,13 @@
 # Smoke test for Appium's ApiDemos sample app.
-# To test your own app: change appId to your package name and edit the steps.
+# To test your own app: create flows/<your.package.name>/ and write steps there.
 appId: io.appium.android.apis
 ---
 - launchApp
 - assertVisible: "API Demos"
 - takeScreenshot: 01-home
+- scrollUntilVisible:
+    element: "Views"
+    direction: DOWN
 - tapOn: "Views"
 - assertVisible: "Buttons"
 - tapOn: "Buttons"
@@ -12,6 +15,9 @@ appId: io.appium.android.apis
 - takeScreenshot: 02-buttons
 - back
 - back
+- scrollUntilVisible:
+    element: "App"
+    direction: UP
 - tapOn: "App"
 - assertVisible: "Activity"
 - takeScreenshot: 03-app
