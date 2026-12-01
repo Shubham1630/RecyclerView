@@ -17,6 +17,10 @@ if ! adb install -r -g app.apk > "$OUT/install.txt" 2>&1; then
 fi
 cat "$OUT/install.txt"
 
+# Big log buffer so every activity start during the run is kept (for coverage)
+adb logcat -G 16M >/dev/null 2>&1
+adb logcat -c
+
 echo "== Mode: $MODE"
 case "$MODE" in
   dark)      adb shell cmd uimode night yes ;;
@@ -58,4 +62,6 @@ adb shell monkey -p "$PKG" -s 42 --throttle 50 --pct-syskeys 0 --ignore-security
 grep -E "Events injected|// CRASH|NOT RESPONDING" "$OUT/monkey.txt" | head -n 3
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
+adb logcat -d -b main -b system | grep -E "START u0|Displayed " | grep -F "$PKG" > "$OUT/activities.log" 2>/dev/null
+echo "== Activities opened: $(grep -oE "cmp=[^ }]+|Displayed [^:]+" "$OUT/activities.log" | sort -u | wc -l)"
 exit 0

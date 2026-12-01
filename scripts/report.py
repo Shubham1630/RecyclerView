@@ -38,6 +38,21 @@ def flows(d):
             "failures": [{"flow": a, "message": b[:300]} for a, b in fails]}
 
 
+LIB = ("androidx.", "com.google.", "com.facebook.", "leakcanary.", "com.squareup.", "com.android.",
+       "dev.mobile.maestro", "com.razorpay.", "com.stripe.", "io.flutter.plugins.")
+declared_all, opened_all = [], set()
+
+
+def opened_activities(d, pkg):
+    found = set()
+    for m in re.finditer(r"(?:cmp=|Displayed )([\w.]+)/([\w.$]+)", read(f"{d}/activities.log")):
+        if m.group(1) != pkg:
+            continue
+        name = m.group(2)
+        found.add(pkg + name if name.startswith(".") else name)
+    return found
+
+
 devices, problems, ui = [], [], {}
 for d in sorted(glob.glob(os.path.join(src, "*"))):
     cfg = json.loads(read(f"{d}/config.json") or "{}")
@@ -59,6 +74,12 @@ for d in sorted(glob.glob(os.path.join(src, "*"))):
                              "log": read(f"{d}/install.txt")[-1500:], "shot": None})
         m = re.search(r"TotalTime: (\d+)", read(f"{d}/launch.txt"))
         r["start_ms"] = int(m.group(1)) if m else None
+        declared = [x.strip() for x in read(f"{d}/activities_all.txt").splitlines() if x.strip()]
+        if declared and not declared_all:
+            declared_all.extend(declared)
+        opened = opened_activities(d, cfg.get("package"))
+        opened_all.update(opened)
+        r["activities_opened"] = len([a for a in opened if not a.startswith(LIB)])
         mk = read(f"{d}/monkey.txt")
         ev = re.search(r"Events injected: (\d+)", mk)
         if "// CRASH" in mk:
@@ -93,6 +114,7 @@ for d in sorted(glob.glob(os.path.join(src, "*"))):
                              "log": "", "shot": shot_path(c.get("shot"))})
         r["crashes"], r["anrs"] = len(crawl.get("crashes", [])), len(crawl.get("anrs", []))
         r["ui_issues"] = len(crawl.get("issues", []))
+        r["elements_found"], r["elements_tapped"] = crawl.get("elements_found"), crawl.get("elements_tapped")
         for i in crawl.get("issues", []):
             k = (i["type"], i["element"])
             g = ui.setdefault(k, {"type": i["type"], "element": i["element"], "detail": i["detail"],
@@ -112,6 +134,21 @@ for d in sorted(glob.glob(os.path.join(src, "*"))):
 devices.sort(key=lambda r: (r["platform"] != "Android", r.get("api", 0), r["name"]))
 settings = json.loads(os.environ.get("SETTINGS") or "{}")
 app = next((r for r in devices if r["platform"] == "Android" and r.get("package")), {})
+app_acts = [a for a in declared_all if not a.startswith(LIB)]
+pkg_name = app.get("package") or ""
+short = lambda a: a[len(pkg_name):] if pkg_name and a.startswith(pkg_name + ".") else a
+hit = [a for a in app_acts if a in opened_all]
+andr = [r for r in devices if r["platform"] == "Android"]
+coverage = {
+    "activities_total": len(app_acts),
+    "activities_opened": len(hit),
+    "percent": round(100 * len(hit) / len(app_acts)) if app_acts else None,
+    "opened": [short(a) for a in hit],
+    "not_opened": [short(a) for a in app_acts if a not in opened_all],
+    "screens_discovered": max([r["screens"] or 0 for r in andr] or [0]),
+    "elements_found": max([r.get("elements_found") or 0 for r in andr] or [0]),
+    "elements_tapped": max([r.get("elements_tapped") or 0 for r in andr] or [0]),
+}
 result = {
     "run_id": os.environ.get("RUN_ID", ""),
     "run_url": os.environ.get("RUN_URL", ""),
@@ -119,10 +156,11 @@ result = {
     "settings": settings,
     "app": {"package": app.get("package"), "name": app.get("app"), "version": app.get("version")},
     "summary": {"devices": len(devices), "passed": sum(r["passed"] for r in devices),
-                "problems": len(problems), "ui_issues": len(ui)},
+                "problems": len(problems), "ui_issues": len(ui), "coverage": coverage["percent"]},
     "devices": devices,
     "problems": problems,
     "ui_issues": sorted(ui.values(), key=lambda g: (-len(g["devices"]), g["type"])),
+    "coverage": coverage,
 }
 with open(f"{dst}/results.json", "w", encoding="utf-8") as f:
     json.dump(result, f, indent=1, ensure_ascii=False)
@@ -148,6 +186,11 @@ for p in problems:
         md += [f'<img src="{p["shot"]}" width="180">', ""]
     if p["log"].strip():
         md += ["```", p["log"].strip()[:2000], "```", ""]
+if coverage["activities_total"]:
+    md += ["", "## Coverage", "",
+           f"**{coverage['percent']}% of screens (activities) opened** — {coverage['activities_opened']} of {coverage['activities_total']} · "
+           f"explorer found {coverage['screens_discovered']} unique screens, tapped {coverage['elements_tapped']} of {coverage['elements_found']} elements", "",
+           "<details><summary>Not opened</summary>", "", *[f"- {a}" for a in coverage["not_opened"]], "", "</details>"]
 md += ["", "## UI and accessibility issues", ""] + (["None found."] if not ui else [])
 for g in result["ui_issues"][:40]:
     md.append(f"- **{g['type']}** — “{g['element']}”: {g['detail']} ({len(g['devices'])} device(s))")

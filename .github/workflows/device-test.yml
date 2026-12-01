@@ -99,11 +99,14 @@ jobs:
             curl -fsSL -o app.apk "$APK_URL"
           fi
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)
+          mkdir -p out/shots
           BADGE=$("$AAPT" dump badging app.apk)
           PKG=$(echo "$BADGE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
           VER=$(echo "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)
           LABEL=$(echo "$BADGE" | sed -n "s/^application-label:'\(.*\)'/\1/p" | head -n 1)
           echo "Package: $PKG $VER ($LABEL)"
+          "$AAPT" dump xmltree app.apk AndroidManifest.xml | python3 scripts/manifest_activities.py "$PKG" > out/activities_all.txt || true
+          echo "Declared activities: $(wc -l < out/activities_all.txt)"
           echo "PKG=$PKG" >> "$GITHUB_ENV"
           mkdir -p out/shots
           python3 -c 'import json,sys; print(json.dumps(dict(platform="Android", id=sys.argv[1], name=sys.argv[2], api=int(sys.argv[3]), profile=sys.argv[4], mode=sys.argv[5], package=sys.argv[6], version=sys.argv[7], app=sys.argv[8])))' \

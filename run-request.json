@@ -1,0 +1,8 @@
+{
+ "platform": "android",
+ "devices": "custom",
+ "custom": ["android-34-p6", "android-30-n5"],
+ "apk_url": "",
+ "crawl_taps": 60,
+ "title": "Coverage check"
+}

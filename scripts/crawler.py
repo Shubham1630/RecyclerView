@@ -198,6 +198,7 @@ m = re.findall(r"density: (\d+)", adb("shell", "wm", "density"))
 DENSITY = int(m[-1]) if m else 420
 
 screens, tapped, crashes, anrs, trail, issues, seen_issues = {}, {}, [], [], [], [], set()
+all_elements = set()
 actions, stuck, last = 0, 0, "app launch"
 crash_len = len(adb("logcat", "-b", "crash", "-d"))
 start = time.time()
@@ -240,7 +241,9 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
                 issues.append({"type": kind, "element": label(n)[:40], "detail": detail, "shot": shot})
 
     done = tapped.setdefault(sig, set())
-    todo = [n for n in clickables(root) if key(n) not in done]
+    found = clickables(root)
+    all_elements.update((sig, key(n)) for n in found)
+    todo = [n for n in found if key(n) not in done]
     if not todo:
         stuck += 1
         adb("shell", "input", "keyevent", "4")
@@ -270,7 +273,8 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
             launch()
 
 result = {"actions": actions, "seconds": round(time.time() - start), "screens": list(screens.values()),
-          "crashes": crashes, "anrs": anrs, "issues": issues, "trail": trail}
+          "crashes": crashes, "anrs": anrs, "issues": issues, "trail": trail,
+          "elements_found": len(all_elements), "elements_tapped": sum(len(v) for v in tapped.values())}
 with open(os.path.join(OUT, "crawler.json"), "w") as f:
     json.dump(result, f, indent=1)
 print(f"dump failures: {DUMP_FAILS}, fast dump: {FAST_DUMP}")

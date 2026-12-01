@@ -91,6 +91,14 @@ dialog .in{padding:20px}
 .lb{max-width:96vw;background:transparent}
 .lb img{max-height:88vh;max-width:96vw;display:block;margin:auto;border-radius:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cov{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.cov{grid-template-columns:minmax(0,1fr)}}
+.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:128px;height:128px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:38px;font-weight:800}.ring small{display:block;color:var(--mut);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips span{font:12px/1.4 "JetBrains Mono",monospace;padding:3px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere}
+.chips.hit span{border-color:var(--teal)}
+@media print{.top,.filters,#devDetail,.noprint,nav{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc;background:#fff}.ph{break-inside:avoid}details{display:block}details>*{display:block}main{padding:0}}
 .hide{display:none!important}
 </style>
 </head>
@@ -106,19 +114,19 @@ dialog .in{padding:20px}
 
 <main>
 <section id="v-new">
-  <h2>Test your app on real emulators</h2>
-  <p class="sub">Pick an app, platforms and devices. Every device installs it, explores every screen on its own, runs random taps and your scripted tests, and checks layout and accessibility.</p>
+  <h2>Upload a build. Get a test report and coverage.</h2>
+  <p class="sub">Every device installs your app, explores every screen on its own, runs random taps and your scripted tests, checks layout and accessibility, and reports which screens were covered.</p>
   <div class="grid2">
     <div>
       <div class="card">
         <h3>1 · App</h3>
         <div class="seg" id="srcSeg">
-          <label><input type="radio" name="src" value="sample" checked><b>Sample app</b><small>Appium ApiDemos</small></label>
+          <label><input type="radio" name="src" value="upload" checked><b>Upload build</b><small>.apk, up to 50 MB</small></label>
           <label><input type="radio" name="src" value="url"><b>APK link</b><small>Direct download URL</small></label>
-          <label><input type="radio" name="src" value="upload"><b>Upload APK</b><small>Up to 50 MB</small></label>
+          <label><input type="radio" name="src" value="sample"><b>Sample app</b><small>Try with ApiDemos</small></label>
         </div>
         <div class="field hide" id="urlBox"><span>APK download URL</span><input type="url" id="apkUrl" placeholder="https://…/app-release.apk"></div>
-        <div class="field hide" id="upBox"><span>APK file</span><input type="file" id="apkFile" accept=".apk"><p class="note" id="upNote">Stored in this repo's taplab-uploads branch. In a public repo anyone can download it.</p></div>
+        <div class="field" id="upBox"><span>APK file</span><input type="file" id="apkFile" accept=".apk"><p class="note" id="upNote">Stored in this repo's taplab-uploads branch. In a public repo anyone can download it.</p></div>
         <p class="note">iOS runs use the bundled TapLab sample app for now.</p>
       </div>
       <div class="card">
@@ -339,12 +347,14 @@ function renderResults(res, run) {
   const devName = id => { const d = res.devices.find(x => x.id === id); return d ? `${d.name} · ${d.os} · ${d.mode}` : id; };
   $('v-run').innerHTML = `
   <h2>${s.passed === s.devices ? 'All devices passed' : `${s.devices - s.passed} of ${s.devices} devices need attention`}</h2>
-  <p class="sub">${esc(app.name || app.package || 'App')} ${esc(app.version || '')} · ${esc(st.title || (st.devices || '') + ' · ' + (st.platform || ''))} · ${new Date(res.finished).toLocaleString()} · <a href="${esc(res.run_url)}" target="_blank" rel="noopener">GitHub run</a></p>
+  <p class="sub">${[`${app.name || app.package || 'App'} ${app.version || ''}`.trim(), st.title || [st.devices, st.platform].filter(Boolean).join(' · '), new Date(res.finished).toLocaleString()].filter(Boolean).map(esc).join(' · ')} · <a href="${esc(res.run_url)}" target="_blank" rel="noopener">GitHub run</a></p>
+  <div class="row noprint" style="margin-bottom:14px"><button class="ghost" id="pdfBtn">Download PDF report</button><button class="ghost" id="copyBtn">Copy link</button></div>
   <div class="stats">
     <div class="stat"><div class="n ${s.passed === s.devices ? 'ok' : 'bad'}">${s.passed}/${s.devices}</div><span>devices passed</span></div>
     <div class="stat"><div class="n ${pr.length ? 'bad' : 'ok'}">${pr.length}</div><span>problems</span></div>
     <div class="stat"><div class="n ${ui.length ? 'warn' : 'ok'}">${ui.length}</div><span>UI issues</span></div>
   </div>
+  ${covCard(res.coverage)}
   <div class="card"><h3>Devices</h3>
     <div class="filters" id="flt">${['all', 'failed', 'Android', 'iOS'].map(f => `<button class="ghost ${FILTER === f ? 'on' : ''}" data-f="${f}">${{all:'All',failed:'Needs attention',Android:'Android',iOS:'iOS'}[f]}</button>`).join('')}</div>
     <div class="rack" id="devRack"></div>
@@ -353,7 +363,20 @@ function renderResults(res, run) {
   <div class="card"><h3>Problems</h3>${pr.length ? pr.map(p => `<div class="prob">${p.shot ? `<img src="${esc(imgUrl(res.run_id, p.shot))}" alt="Screenshot" data-zoom>` : '<div></div>'}<div><b class="bad">${esc(p.kind)}</b> · ${esc(devName(p.device))}<br>${esc(p.where)}${p.log && p.log.trim() ? `<details><summary>Details</summary><pre>${esc(p.log.trim())}</pre></details>` : ''}</div></div>`).join('') : '<p class="ok">No crashes, freezes or failed tests. 🎉</p>'}</div>
   <div class="card"><h3>UI and accessibility</h3>${ui.length ? `<table><thead><tr><th>Issue</th><th>Element</th><th>Detail</th><th class="num">Devices</th></tr></thead><tbody>${ui.map(g => `<tr><td class="warn">${esc(g.type)}</td><td>${esc(g.element)}</td><td>${esc(g.detail)}</td><td class="num">${g.devices.length}</td></tr>`).join('')}</tbody></table>` : '<p class="ok">No layout or accessibility issues found.</p>'}</div>`;
   renderRack();
+  $('pdfBtn').onclick = () => { document.querySelectorAll('details').forEach(d => d.open = true); window.print(); };
+  $('copyBtn').onclick = async e => { try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Link copied'; } catch { e.target.textContent = 'Copy failed'; } };
   $('flt').onclick = e => { const f = e.target.dataset.f; if (!f) return; FILTER = f; document.querySelectorAll('#flt button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); renderRack(); };
+}
+function covCard(c) {
+  if (!c || !c.activities_total) return `<div class="card"><h3>Coverage</h3><p class="note">Coverage is measured on Android runs (screens declared in the app vs. screens opened).</p></div>`;
+  const list = (a, cls) => a.length ? `<div class="chips ${cls}">${a.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '<p class="note">None</p>';
+  return `<div class="card"><h3>Coverage</h3><div class="cov">
+    <div class="ring" style="--p:${+c.percent || 0}"><div><span><b>${+c.percent || 0}%</b><small>screens opened</small></span></div></div>
+    <div><p style="margin:0 0 8px"><b>${c.activities_opened} of ${c.activities_total}</b> screens (activities) in the app were opened by at least one test, across all devices.
+    The auto-explorer found <b>${c.screens_discovered}</b> unique screens and tapped <b>${c.elements_tapped}</b> of <b>${c.elements_found}</b> buttons and rows it saw.</p>
+    <details ${c.not_opened.length ? 'open' : ''}><summary>Not opened (${c.not_opened.length})</summary>${list(c.not_opened, '')}</details>
+    <details><summary>Opened (${c.opened.length})</summary>${list(c.opened, 'hit')}</details>
+    <p class="note">To cover more: raise taps per device, add a login step, or add test cases for screens behind forms.</p></div></div></div>`;
 }
 function renderRack() {
   const list = RES.devices.filter(d => FILTER === 'all' || (FILTER === 'failed' ? !d.passed : d.platform === FILTER));
@@ -373,6 +396,8 @@ function renderDetail(id) {
   ${d.screens != null ? row('Auto-explorer', `${d.screens} screens, ${d.taps} taps, ${d.crashes} crashes, ${d.anrs} freezes`) : ''}
   ${d.monkey ? row('Random taps', d.monkey.startsWith('ok') ? `<span class="ok">${esc(d.monkey.split(':')[1])} events, no crash</span>` : `<span class="bad">${esc(d.monkey)}</span>`) : ''}
   ${row('Scripted tests', !fl ? '—' : fl.failed ? `<span class="bad">${fl.failed} of ${fl.total} failed</span>` : `<span class="ok">${fl.total} passed</span>`)}
+  ${d.activities_opened != null ? row('Screens opened', d.activities_opened) : ''}
+  ${d.elements_found ? row('Buttons tapped', `${d.elements_tapped} of ${d.elements_found}`) : ''}
   ${row('UI issues', d.ui_issues)}
   </tbody></table>
   <h3 style="margin-top:16px">Screenshots (${d.shots?.length || 0})</h3>
@@ -391,7 +416,7 @@ async function showHistory() {
   const items = [
     ...live.map(r => `<li><span class="spin" style="width:16px;height:16px"></span><a href="#run-${r.id}">${esc(r.display_title)}</a><span class="warn">${esc(r.status.replace('_', ' '))}</span><time>${new Date(r.created_at).toLocaleString()}</time></li>`),
     ...done.map(r => { const s = r.summary || {}; const st = r.settings || {};
-      return `<li><span class="${s.passed === s.devices ? 'ok' : 'bad'}">${s.passed === s.devices ? '✓' : '✕'}</span><a href="#run-${esc(r.run_id)}">${esc(st.title || (r.app?.name || r.app?.package || 'Run'))}</a><span>${s.passed}/${s.devices} passed · ${s.problems} problems · ${s.ui_issues} UI</span><span class="tag">${esc(st.devices || '')} · ${esc(st.platform || '')}</span><time>${new Date(r.finished).toLocaleString()}</time></li>`; })];
+      return `<li><span class="${s.passed === s.devices ? 'ok' : 'bad'}">${s.passed === s.devices ? '✓' : '✕'}</span><a href="#run-${esc(r.run_id)}">${esc(st.title || (r.app?.name || r.app?.package || 'Run'))}</a><span>${s.passed}/${s.devices} passed · ${s.problems} problems · ${s.ui_issues} UI${s.coverage != null ? ` · ${s.coverage}% coverage` : ''}</span><span class="tag">${esc(st.devices || '')} · ${esc(st.platform || '')}</span><time>${new Date(r.finished).toLocaleString()}</time></li>`; })];
   ul.innerHTML = items.join('') || '<li class="note">No runs yet. Start one from New test.</li>';
 }
 
