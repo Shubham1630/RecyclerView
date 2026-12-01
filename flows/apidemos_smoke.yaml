@@ -1,0 +1,17 @@
+# Smoke test for Appium's ApiDemos sample app.
+# To test your own app: change appId to your package name and edit the steps.
+appId: io.appium.android.apis
+---
+- launchApp
+- assertVisible: "API Demos"
+- takeScreenshot: 01-home
+- tapOn: "Views"
+- assertVisible: "Buttons"
+- tapOn: "Buttons"
+- assertVisible: "Normal"
+- takeScreenshot: 02-buttons
+- back
+- back
+- tapOn: "App"
+- assertVisible: "Activity"
+- takeScreenshot: 03-app
