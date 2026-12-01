@@ -1,0 +1,30 @@
+{
+  "_help": "Device catalog. id is what you type in 'custom_devices'. mode: normal | dark | font (1.3x text) | landscape (Android); normal | dark | large-text (iOS). quick: part of the quick set. one: the single default device.",
+  "android": [
+    { "id": "android-26-p6",  "api": 26, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "normal" },
+    { "id": "android-26-n5",  "api": 26, "profile": "Nexus 5",  "name": "Nexus 5 (small)",  "mode": "font", "quick": true },
+    { "id": "android-27-p6",  "api": 27, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "landscape", "arch": "x86" },
+    { "id": "android-27-pc",  "api": 27, "profile": "pixel_c",  "name": "Pixel C (tablet)", "mode": "normal", "arch": "x86" },
+    { "id": "android-28-p3a", "api": 28, "profile": "pixel_3a", "name": "Pixel 3a",         "mode": "font" },
+    { "id": "android-28-p6",  "api": 28, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "normal" },
+    { "id": "android-29-p6",  "api": 29, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "dark" },
+    { "id": "android-29-pc",  "api": 29, "profile": "pixel_c",  "name": "Pixel C (tablet)", "mode": "landscape" },
+    { "id": "android-30-n5",  "api": 30, "profile": "Nexus 5",  "name": "Nexus 5 (small)",  "mode": "normal" },
+    { "id": "android-30-p6",  "api": 30, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "font" },
+    { "id": "android-31-p4",  "api": 31, "profile": "pixel_4",  "name": "Pixel 4",          "mode": "dark" },
+    { "id": "android-31-p6",  "api": 31, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "normal", "quick": true },
+    { "id": "android-32-p6",  "api": 32, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "landscape" },
+    { "id": "android-32-pc",  "api": 32, "profile": "pixel_c",  "name": "Pixel C (tablet)", "mode": "dark" },
+    { "id": "android-33-p3a", "api": 33, "profile": "pixel_3a", "name": "Pixel 3a",         "mode": "normal" },
+    { "id": "android-33-p6",  "api": 33, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "dark", "quick": true },
+    { "id": "android-34-p6",  "api": 34, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "normal" },
+    { "id": "android-34-pc",  "api": 34, "profile": "pixel_c",  "name": "Pixel C (tablet)", "mode": "landscape", "quick": true },
+    { "id": "android-35-p4",  "api": 35, "profile": "pixel_4",  "name": "Pixel 4",          "mode": "font" },
+    { "id": "android-35-p6",  "api": 35, "profile": "pixel_6",  "name": "Pixel 6",          "mode": "normal", "quick": true, "one": true }
+  ],
+  "ios": [
+    { "id": "ios-iphone16", "pattern": "iPhone 16", "name": "iPhone 16", "mode": "normal", "quick": true, "one": true },
+    { "id": "ios-iphonese", "pattern": "iPhone SE", "name": "iPhone SE", "mode": "large-text" },
+    { "id": "ios-ipad",     "pattern": "iPad",      "name": "iPad",      "mode": "dark" }
+  ]
+}

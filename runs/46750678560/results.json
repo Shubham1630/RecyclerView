@@ -1,0 +1,485 @@
+{
+ "run_id": "46750678560",
+ "run_url": "https://github.com/Shubham1630/RecyclerView/actions/runs/46750678560",
+ "finished": "2026-12-01T21:45:12+00:00",
+ "settings": {
+  "platform": "both",
+  "devices": "quick",
+  "custom": [],
+  "apk_url": "https://github.com/appium/android-apidemos/releases/download/v6.0.2/ApiDemos-debug.apk",
+  "crawl_taps": 60,
+  "title": ""
+ },
+ "app": {
+  "package": "io.appium.android.apis",
+  "name": "API Demos",
+  "version": "6.0.2"
+ },
+ "summary": {
+  "devices": 6,
+  "passed": 6,
+  "problems": 0,
+  "ui_issues": 14
+ },
+ "devices": [
+  {
+   "id": "android-26-n5",
+   "platform": "Android",
+   "name": "Nexus 5 (small)",
+   "mode": "Large font",
+   "package": "io.appium.android.apis",
+   "app": "API Demos",
+   "version": "6.0.2",
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": 607,
+   "screens": 23,
+   "taps": 60,
+   "monkey": "ok:800",
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 13,
+   "os": "Android 8.0",
+   "api": 26,
+   "installed": true,
+   "shots": [
+    "android-26-n5/00-launch.png",
+    "android-26-n5/screen-01.png",
+    "android-26-n5/screen-02.png",
+    "android-26-n5/screen-03.png",
+    "android-26-n5/screen-04.png",
+    "android-26-n5/screen-05.png",
+    "android-26-n5/screen-06.png",
+    "android-26-n5/screen-07.png",
+    "android-26-n5/screen-08.png",
+    "android-26-n5/screen-09.png",
+    "android-26-n5/screen-10.png",
+    "android-26-n5/screen-11.png",
+    "android-26-n5/screen-12.png",
+    "android-26-n5/screen-13.png",
+    "android-26-n5/screen-14.png",
+    "android-26-n5/screen-15.png",
+    "android-26-n5/screen-16.png",
+    "android-26-n5/screen-17.png",
+    "android-26-n5/screen-18.png",
+    "android-26-n5/screen-19.png",
+    "android-26-n5/screen-20.png",
+    "android-26-n5/screen-21.png",
+    "android-26-n5/screen-22.png",
+    "android-26-n5/screen-23.png"
+   ],
+   "passed": true
+  },
+  {
+   "id": "android-31-p6",
+   "platform": "Android",
+   "name": "Pixel 6",
+   "mode": "Normal",
+   "package": "io.appium.android.apis",
+   "app": "API Demos",
+   "version": "6.0.2",
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": 1855,
+   "screens": 23,
+   "taps": 60,
+   "monkey": "ok:800",
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 13,
+   "os": "Android 12",
+   "api": 31,
+   "installed": true,
+   "shots": [
+    "android-31-p6/00-launch.png",
+    "android-31-p6/screen-01.png",
+    "android-31-p6/screen-02.png",
+    "android-31-p6/screen-03.png",
+    "android-31-p6/screen-04.png",
+    "android-31-p6/screen-05.png",
+    "android-31-p6/screen-06.png",
+    "android-31-p6/screen-07.png",
+    "android-31-p6/screen-08.png",
+    "android-31-p6/screen-09.png",
+    "android-31-p6/screen-10.png",
+    "android-31-p6/screen-11.png",
+    "android-31-p6/screen-12.png",
+    "android-31-p6/screen-13.png",
+    "android-31-p6/screen-14.png",
+    "android-31-p6/screen-15.png",
+    "android-31-p6/screen-16.png",
+    "android-31-p6/screen-17.png",
+    "android-31-p6/screen-18.png",
+    "android-31-p6/screen-19.png",
+    "android-31-p6/screen-20.png",
+    "android-31-p6/screen-21.png",
+    "android-31-p6/screen-22.png",
+    "android-31-p6/screen-23.png"
+   ],
+   "passed": true
+  },
+  {
+   "id": "android-33-p6",
+   "platform": "Android",
+   "name": "Pixel 6",
+   "mode": "Dark mode",
+   "package": "io.appium.android.apis",
+   "app": "API Demos",
+   "version": "6.0.2",
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": 3951,
+   "screens": 23,
+   "taps": 60,
+   "monkey": "ok:800",
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 13,
+   "os": "Android 13",
+   "api": 33,
+   "installed": true,
+   "shots": [
+    "android-33-p6/00-launch.png",
+    "android-33-p6/screen-01.png",
+    "android-33-p6/screen-02.png",
+    "android-33-p6/screen-03.png",
+    "android-33-p6/screen-04.png",
+    "android-33-p6/screen-05.png",
+    "android-33-p6/screen-06.png",
+    "android-33-p6/screen-07.png",
+    "android-33-p6/screen-08.png",
+    "android-33-p6/screen-09.png",
+    "android-33-p6/screen-10.png",
+    "android-33-p6/screen-11.png",
+    "android-33-p6/screen-12.png",
+    "android-33-p6/screen-13.png",
+    "android-33-p6/screen-14.png",
+    "android-33-p6/screen-15.png",
+    "android-33-p6/screen-16.png",
+    "android-33-p6/screen-17.png",
+    "android-33-p6/screen-18.png",
+    "android-33-p6/screen-19.png",
+    "android-33-p6/screen-20.png",
+    "android-33-p6/screen-21.png",
+    "android-33-p6/screen-22.png",
+    "android-33-p6/screen-23.png"
+   ],
+   "passed": true
+  },
+  {
+   "id": "android-34-pc",
+   "platform": "Android",
+   "name": "Pixel C (tablet)",
+   "mode": "Landscape",
+   "package": "io.appium.android.apis",
+   "app": "API Demos",
+   "version": "6.0.2",
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": 3447,
+   "screens": 23,
+   "taps": 60,
+   "monkey": "ok:800",
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 12,
+   "os": "Android 14",
+   "api": 34,
+   "installed": true,
+   "shots": [
+    "android-34-pc/00-launch.png",
+    "android-34-pc/screen-01.png",
+    "android-34-pc/screen-02.png",
+    "android-34-pc/screen-03.png",
+    "android-34-pc/screen-04.png",
+    "android-34-pc/screen-05.png",
+    "android-34-pc/screen-06.png",
+    "android-34-pc/screen-07.png",
+    "android-34-pc/screen-08.png",
+    "android-34-pc/screen-09.png",
+    "android-34-pc/screen-10.png",
+    "android-34-pc/screen-11.png",
+    "android-34-pc/screen-12.png",
+    "android-34-pc/screen-13.png",
+    "android-34-pc/screen-14.png",
+    "android-34-pc/screen-15.png",
+    "android-34-pc/screen-16.png",
+    "android-34-pc/screen-17.png",
+    "android-34-pc/screen-18.png",
+    "android-34-pc/screen-19.png",
+    "android-34-pc/screen-20.png",
+    "android-34-pc/screen-21.png",
+    "android-34-pc/screen-22.png",
+    "android-34-pc/screen-23.png"
+   ],
+   "passed": true
+  },
+  {
+   "id": "android-35-p6",
+   "platform": "Android",
+   "name": "Pixel 6",
+   "mode": "Normal",
+   "package": "io.appium.android.apis",
+   "app": "API Demos",
+   "version": "6.0.2",
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": 2504,
+   "screens": 23,
+   "taps": 60,
+   "monkey": "ok:800",
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 13,
+   "os": "Android 15",
+   "api": 35,
+   "installed": true,
+   "shots": [
+    "android-35-p6/00-launch.png",
+    "android-35-p6/screen-01.png",
+    "android-35-p6/screen-02.png",
+    "android-35-p6/screen-03.png",
+    "android-35-p6/screen-04.png",
+    "android-35-p6/screen-05.png",
+    "android-35-p6/screen-06.png",
+    "android-35-p6/screen-07.png",
+    "android-35-p6/screen-08.png",
+    "android-35-p6/screen-09.png",
+    "android-35-p6/screen-10.png",
+    "android-35-p6/screen-11.png",
+    "android-35-p6/screen-12.png",
+    "android-35-p6/screen-13.png",
+    "android-35-p6/screen-14.png",
+    "android-35-p6/screen-15.png",
+    "android-35-p6/screen-16.png",
+    "android-35-p6/screen-17.png",
+    "android-35-p6/screen-18.png",
+    "android-35-p6/screen-19.png",
+    "android-35-p6/screen-20.png",
+    "android-35-p6/screen-21.png",
+    "android-35-p6/screen-22.png",
+    "android-35-p6/screen-23.png"
+   ],
+   "passed": true
+  },
+  {
+   "id": "ios-iphone16",
+   "platform": "iOS",
+   "name": "iPhone 16",
+   "mode": "Normal",
+   "package": "com.taplab.sample",
+   "app": "TapLab Sample",
+   "version": null,
+   "flows": {
+    "total": 1,
+    "failed": 0,
+    "failures": []
+   },
+   "start_ms": null,
+   "screens": null,
+   "taps": null,
+   "monkey": null,
+   "crashes": 0,
+   "anrs": 0,
+   "ui_issues": 0,
+   "os": "iOS 26.2",
+   "installed": true,
+   "shots": [],
+   "passed": true
+  }
+ ],
+ "problems": [],
+ "ui_issues": [
+  {
+   "type": "No label for screen readers",
+   "element": "button",
+   "detail": "icon/button has no text or contentDescription",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-04.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "button",
+   "detail": "32×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-04.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Off",
+   "detail": "40×41 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-06.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "On",
+   "detail": "40×41 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-07.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Custom Animations",
+   "detail": "192×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-15.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Hide (GONE)",
+   "detail": "135×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-15.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "In",
+   "detail": "47×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-17.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Out",
+   "detail": "61×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-17.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Changing-In",
+   "detail": "129×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-17.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "Changing-Out",
+   "detail": "143×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-17.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "More options",
+   "detail": "40×48 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-22.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "1",
+   "detail": "33×30 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5",
+    "android-31-p6",
+    "android-33-p6",
+    "android-35-p6"
+   ],
+   "shot": "android-26-n5/screen-18.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "End Immediately",
+   "detail": "136×32 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-31-p6",
+    "android-33-p6",
+    "android-34-pc",
+    "android-35-p6"
+   ],
+   "shot": "android-31-p6/screen-14.png"
+  },
+  {
+   "type": "Small tap target",
+   "element": "tasklist_finished",
+   "detail": "39×48 dp (guideline: 48×48 dp)",
+   "devices": [
+    "android-26-n5"
+   ],
+   "shot": "android-26-n5/screen-04.png"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+[
+ {
+  "run_id": "46750678560",
+  "finished": "2026-12-01T21:45:12+00:00",
+  "summary": {
+   "devices": 6,
+   "passed": 6,
+   "problems": 0,
+   "ui_issues": 14
+  },
+  "settings": {
+   "platform": "both",
+   "devices": "quick",
+   "custom": [],
+   "apk_url": "https://github.com/appium/android-apidemos/releases/download/v6.0.2/ApiDemos-debug.apk",
+   "crawl_taps": 60,
+   "title": ""
+  },
+  "app": {
+   "package": "io.appium.android.apis",
+   "name": "API Demos",
+   "version": "6.0.2"
+  }
+ }
+]

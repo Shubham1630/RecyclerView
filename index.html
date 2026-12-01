@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TapLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm test bench — plain words, results first.
+   IDEA: a rack of phones; you load the app, pick the rack, and watch each phone report.
+   PICTURE: live phone tiles that fill green or red as devices finish.
+   COLOUR and TYPE: pale pink ground, ink, teal = pass, claret = fail, amber = warning; Libre Franklin.
+   LAYOUT: top bar with three views (New test, Run, History); single column under 720px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f2,#271e1a);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#efc9bf,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--cl:light-dark(#990f3d,#e0567f);--amb:light-dark(#a65e00,#e5a13a);--phone:#1a1817}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+nav a.on{background:var(--ink);color:var(--bg)}
+.conn{margin-left:auto;flex-wrap:wrap;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:19px;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.plan{position:static!important}}
+@media(max-width:600px){.top{position:static}.conn span{display:none}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{flex:1 1 120px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:44px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.seg label:has(input:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.seg b{display:block}.seg small{color:var(--mut);font-size:13px}
+input[type=text],input[type=url],input[type=password],select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.field{margin:12px 0}.field>span{display:block;font-weight:600;margin-bottom:4px;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.dev{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:48px;font-size:14px}
+.dev input{width:18px;height:18px;accent-color:var(--teal);flex:none}
+.dev small{display:block;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 18px;font-weight:700;cursor:pointer}
+.go{background:var(--ink);color:var(--bg);width:100%;font-size:18px;min-height:54px}
+.go:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.plan{font-size:15px}.plan .big{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1}
+.err{color:var(--cl);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:14px 34px;margin:6px 0 18px}
+.stat .n{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1;white-space:nowrap}
+.stat span{color:var(--mut);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 16px}
+.bar div{height:100%;background:var(--teal);transition:width .4s}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.ph{background:var(--phone);color:#f3e9e4;border-radius:20px;padding:12px 10px 10px;border:3px solid transparent;text-align:left;font-weight:400;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.ph.success,.ph.pass{border-color:#3fb3bd}.ph.failure,.ph.fail{border-color:#e0567f}.ph.cancelled{border-color:#7a6d67}
+.ph .scr{flex:1;border-radius:10px;background:#2b2220;display:grid;place-items:center;min-height:64px;font-size:28px;overflow:hidden}
+.ph .scr img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ph b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph i{font-style:normal;font-size:12px;color:#b3a49d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spin{width:22px;height:22px;border:3px solid #3d302a;border-top-color:#3fb3bd;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.ok{color:var(--teal);font-weight:700}.bad{color:var(--cl);font-weight:700}.warn{color:var(--amb);font-weight:700}
+.prob{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px}
+.prob img{width:110px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+@media(max-width:600px){.prob{grid-template-columns:minmax(0,1fr)}.prob img{width:140px}}
+pre{background:var(--bg);border-radius:10px;padding:10px;font:12px/1.5 "JetBrains Mono",monospace;overflow-x:auto;max-height:260px;white-space:pre-wrap;overflow-wrap:anywhere}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal img{height:260px;border-radius:12px;border:1px solid var(--line);scroll-snap-align:start;cursor:zoom-in;flex:none}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filters button{min-height:36px;padding:0 12px;font-size:14px}
+.filters button.on{background:var(--ink);color:var(--bg)}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hist li a{font-weight:700}.hist time{color:var(--mut);margin-left:auto;font-size:14px;white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(92vw,560px);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .55)}
+dialog .in{padding:20px}
+.lb{max-width:96vw;background:transparent}
+.lb img{max-height:88vh;max-width:96vw;display:block;margin:auto;border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>TapLab</h1>
+  <nav>
+    <a href="#new" data-v="new">New test</a>
+    <a href="#history" data-v="history">History</a>
+  </nav>
+  <div class="conn"><span id="connTxt">Not connected</span><button class="ghost" id="setBtn">Settings</button></div>
+</header>
+
+<main>
+<section id="v-new">
+  <h2>Test your app on real emulators</h2>
+  <p class="sub">Pick an app, platforms and devices. Every device installs it, explores every screen on its own, runs random taps and your scripted tests, and checks layout and accessibility.</p>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>1 · App</h3>
+        <div class="seg" id="srcSeg">
+          <label><input type="radio" name="src" value="sample" checked><b>Sample app</b><small>Appium ApiDemos</small></label>
+          <label><input type="radio" name="src" value="url"><b>APK link</b><small>Direct download URL</small></label>
+          <label><input type="radio" name="src" value="upload"><b>Upload APK</b><small>Up to 50 MB</small></label>
+        </div>
+        <div class="field hide" id="urlBox"><span>APK download URL</span><input type="url" id="apkUrl" placeholder="https://…/app-release.apk"></div>
+        <div class="field hide" id="upBox"><span>APK file</span><input type="file" id="apkFile" accept=".apk"><p class="note" id="upNote">Stored in this repo's taplab-uploads branch. In a public repo anyone can download it.</p></div>
+        <p class="note">iOS runs use the bundled TapLab sample app for now.</p>
+      </div>
+      <div class="card">
+        <h3>2 · Platform</h3>
+        <div class="seg">
+          <label><input type="radio" name="plat" value="both" checked><b>Both</b><small>Android + iOS</small></label>
+          <label><input type="radio" name="plat" value="android"><b>Android</b><small>Emulators</small></label>
+          <label><input type="radio" name="plat" value="ios"><b>iOS</b><small>Simulators</small></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>3 · Devices</h3>
+        <div class="seg">
+          <label><input type="radio" name="devs" value="one"><b>One</b><small>Fastest check</small></label>
+          <label><input type="radio" name="devs" value="quick" checked><b>Quick</b><small>Key devices</small></label>
+          <label><input type="radio" name="devs" value="full"><b>Full</b><small>Every device</small></label>
+          <label><input type="radio" name="devs" value="custom"><b>Pick</b><small>Choose devices</small></label>
+        </div>
+        <div id="devList" class="devs"></div>
+        <p class="note">Each device also tests a mode: dark, large font, landscape or normal.</p>
+      </div>
+      <div class="card">
+        <h3>4 · Depth</h3>
+        <div class="field"><span>Auto-explorer taps per device: <b id="tapsOut">60</b></span><input type="range" id="taps" min="20" max="150" step="10" value="60"></div>
+        <div class="field"><span>Label (optional)</span><input type="text" id="title" maxlength="80" placeholder="e.g. v1.4 release check"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card plan" style="position:sticky;top:84px">
+        <h3>Your run</h3>
+        <div class="big" id="pCount">6</div><div id="pWhat" class="sub" style="margin:4px 0 12px">devices</div>
+        <div id="pList" class="note" style="font-size:14px;margin-bottom:14px"></div>
+        <div id="pTime" style="margin-bottom:14px"></div>
+        <button class="go" id="runBtn">Start test</button>
+        <p class="note" id="runMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-run" class="hide"></section>
+<section id="v-history" class="hide">
+  <h2>History</h2>
+  <p class="sub">Recent runs, newest first.</p>
+  <div class="card"><ul class="hist" id="histList"><li>Loading…</li></ul></div>
+</section>
+</main>
+
+<dialog id="setDlg"><form class="in" id="setForm">
+  <h3>Connect to GitHub</h3>
+  <p class="note" style="margin-bottom:12px">TapLab runs on GitHub Actions in your repo. Your token stays in this browser only.</p>
+  <label class="field"><span>Repository</span><input type="text" id="sRepo" placeholder="owner/repo" required></label>
+  <label class="field"><span>Test branch</span><input type="text" id="sBranch" required></label>
+  <label class="field"><span>GitHub token</span><input type="password" id="sToken" placeholder="github_pat_…" autocomplete="off"></label>
+  <p class="note">Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>: Repository access → only this repo; Permissions → <b>Contents: Read and write</b>, <b>Actions: Read</b>. Without a token you can still view results.</p>
+  <div class="row" style="margin-top:16px"><button type="submit" class="go" style="flex:1">Save</button><button type="button" class="ghost" id="setCancel">Cancel</button></div>
+  <p class="note err" id="setErr"></p>
+</form></dialog>
+<dialog id="lbDlg" class="lb"><img id="lbImg" alt=""></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const onPages = /\.github\.io$/.test(location.hostname);
+const guessRepo = onPages ? `${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0]||''}` : 'Shubham1630/RecyclerView';
+let S = Object.assign({repo: guessRepo, branch: 'taplab-tests', token: ''}, store.get('taplab-settings', {}));
+let CAT = null, timer = null;
+const RESULTS = 'taplab-results', UPLOADS = 'taplab-uploads';
+
+/* ---------- GitHub API ---------- */
+async function gh(path, opt = {}) {
+  const headers = {'Accept': opt.accept || 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'};
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  if (opt.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com' + path, {method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store'});
+  if (!r.ok) { let m = r.status + ''; try { m += ' ' + (await r.json()).message } catch {} const e = new Error(m); e.status = r.status; throw e; }
+  return r.status === 204 ? null : (opt.text ? r.text() : r.json());
+}
+async function readJSON(branch, path) {
+  if (S.token) return JSON.parse(await gh(`/repos/${S.repo}/contents/${path}?ref=${branch}`, {accept: 'application/vnd.github.raw+json', text: true}));
+  if (onPages && branch === RESULTS) { const r = await fetch(`${path}?t=${Date.now()}`); if (!r.ok) throw new Error(r.status); return r.json(); }
+  const r = await fetch(`https://raw.githubusercontent.com/${S.repo}/${branch}/${path}?t=${Date.now()}`); if (!r.ok) throw new Error(r.status); return r.json();
+}
+const imgUrl = (run, p) => onPages ? `runs/${run}/${p}` : `https://raw.githubusercontent.com/${S.repo}/${RESULTS}/runs/${run}/${p}`;
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+async function putFile(branch, path, contentB64, message) {
+  let sha;
+  try { sha = (await gh(`/repos/${S.repo}/contents/${path}?ref=${branch}`)).sha } catch (e) { if (e.status !== 404) throw e }
+  return gh(`/repos/${S.repo}/contents/${path}`, {method: 'PUT', body: {message, content: contentB64, branch, sha}});
+}
+async function ensureBranch(name, from) {
+  try { await gh(`/repos/${S.repo}/git/ref/heads/${name}`); return } catch (e) { if (e.status !== 404) throw e }
+  const base = await gh(`/repos/${S.repo}/git/ref/heads/${from}`);
+  await gh(`/repos/${S.repo}/git/refs`, {method: 'POST', body: {ref: `refs/heads/${name}`, sha: base.object.sha}});
+}
+
+/* ---------- Settings ---------- */
+function renderConn() { $('connTxt').textContent = S.token ? `${S.repo}` : `${S.repo} · view only`; }
+$('setBtn').onclick = () => { $('sRepo').value = S.repo; $('sBranch').value = S.branch; $('sToken').value = S.token; $('setErr').textContent = ''; $('setDlg').showModal(); };
+$('setCancel').onclick = () => $('setDlg').close();
+$('setForm').onsubmit = async e => {
+  e.preventDefault();
+  const n = {repo: $('sRepo').value.trim().replace(/^https:\/\/github.com\//, ''), branch: $('sBranch').value.trim(), token: $('sToken').value.trim()};
+  const old = S; S = n;
+  try { if (n.token) await gh(`/repos/${n.repo}`); store.set('taplab-settings', S); renderConn(); $('setDlg').close(); CAT = null; route(); }
+  catch (err) { S = old; $('setErr').textContent = 'Could not reach that repo with this token: ' + err.message; }
+};
+
+/* ---------- New test ---------- */
+const val = n => document.querySelector(`input[name=${n}]:checked`).value;
+const picked = new Set(store.get('taplab-picked', ['android-35-p6', 'ios-iphone16']));
+async function loadCatalog() {
+  if (CAT) return CAT;
+  try { CAT = await readJSON(S.branch, 'devices.json') } catch { try { CAT = await readJSON(RESULTS, 'devices.json') } catch { CAT = {android: [], ios: []} } }
+  return CAT;
+}
+const MODE = {normal: 'Normal', dark: 'Dark', font: 'Large font', landscape: 'Landscape', 'large-text': 'Large text'};
+const AV = {26:'8.0',27:'8.1',28:'9',29:'10',30:'11',31:'12',32:'12L',33:'13',34:'14',35:'15'};
+function selection() {
+  const plat = val('plat'), mode = val('devs'), all = [];
+  if (plat !== 'ios') all.push(...(CAT?.android || []).map(d => ({...d, p: 'android'})));
+  if (plat !== 'android') all.push(...(CAT?.ios || []).map(d => ({...d, p: 'ios'})));
+  return all.filter(d => mode === 'full' || (mode === 'one' && d.one) || (mode === 'quick' && d.quick) || (mode === 'custom' && picked.has(d.id)));
+}
+function renderNew() {
+  const plat = val('plat'), mode = val('devs');
+  $('urlBox').classList.toggle('hide', val('src') !== 'url');
+  $('upBox').classList.toggle('hide', val('src') !== 'upload');
+  $('tapsOut').textContent = $('taps').value;
+  const list = [...(plat !== 'ios' ? CAT?.android || [] : []), ...(plat !== 'android' ? CAT?.ios || [] : [])];
+  $('devList').classList.toggle('hide', mode !== 'custom');
+  $('devList').innerHTML = list.map(d => `<label class="dev"><input type="checkbox" data-id="${esc(d.id)}" ${picked.has(d.id) ? 'checked' : ''}><span>${esc(d.name)} <small>${d.api ? 'Android ' + esc(AV[d.api] || d.api) : 'iOS'} · <span class="tag">${esc(MODE[d.mode] || d.mode)}</span></small></span></label>`).join('');
+  const sel = selection(), a = sel.filter(d => d.p === 'android').length, i = sel.length - a;
+  $('pCount').textContent = sel.length;
+  $('pWhat').textContent = `device${sel.length === 1 ? '' : 's'} · ${a} Android, ${i} iOS`;
+  $('pList').innerHTML = sel.map(d => `${esc(d.name)}${d.api ? ' · ' + esc(AV[d.api]) : ''} <span class="tag">${esc(MODE[d.mode] || d.mode)}</span>`).join('<br>') || '<span class="err">No devices selected</span>';
+  const mins = Math.round(Math.max(a ? 3 + (+$('taps').value) / 15 : 0, i ? 7 : 0) + (sel.length > 20 ? 6 : 0) + 1);
+  $('pTime').innerHTML = sel.length ? `About <b>${mins} min</b> — devices run in parallel.` : '';
+  $('runBtn').disabled = !sel.length;
+}
+document.querySelectorAll('#v-new input').forEach(el => el.addEventListener('input', renderNew));
+$('devList').addEventListener('change', e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? picked.add(id) : picked.delete(id); store.set('taplab-picked', [...picked]); renderNew(); });
+
+const fileB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+$('runBtn').onclick = async () => {
+  const msg = $('runMsg');
+  if (!S.token) { msg.innerHTML = '<span class="err">Connect a GitHub token in Settings to start tests.</span>'; $('setBtn').click(); return; }
+  const sel = selection(); if (!sel.length) return;
+  $('runBtn').disabled = true;
+  try {
+    let apk = '';
+    if (val('src') === 'url') { apk = $('apkUrl').value.trim(); if (!/^https:\/\//.test(apk)) throw new Error('Enter an https:// APK link'); }
+    if (val('src') === 'upload') {
+      const f = $('apkFile').files[0]; if (!f) throw new Error('Choose an APK file');
+      if (f.size > 50 * 1048576) throw new Error('APK is over 50 MB');
+      msg.textContent = 'Uploading APK…';
+      await ensureBranch(UPLOADS, S.branch);
+      const path = `uploads/${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`;
+      await putFile(UPLOADS, path, await fileB64(f), `Upload ${f.name}`);
+      apk = `repo:${UPLOADS}:${path}`;
+    }
+    const mode = val('devs');
+    const req = {platform: val('plat'), devices: mode, custom: mode === 'custom' ? sel.map(d => d.id) : [], apk_url: apk, crawl_taps: +$('taps').value, title: $('title').value.trim(), requested_at: new Date().toISOString()};
+    msg.textContent = 'Starting…';
+    const res = await putFile(S.branch, 'run-request.json', b64(JSON.stringify(req, null, 1)), `TapLab run: ${req.title || mode + ' · ' + req.platform}`);
+    msg.textContent = '';
+    location.hash = 'pending-' + res.commit.sha;
+  } catch (e) { msg.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { $('runBtn').disabled = false; }
+};
+
+/* ---------- Live run + results ---------- */
+const jobKind = n => /^Plan/.test(n) ? 'plan' : /^Build results/.test(n) ? 'report' : 'device';
+function elapsed(a, b) { if (!a) return ''; const s = Math.round(((b ? new Date(b) : new Date()) - new Date(a)) / 1000); return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`; }
+async function showPending(sha) {
+  $('v-run').innerHTML = `<h2>Starting your test…</h2><p class="sub">Waiting for GitHub to pick up the run.</p><div class="spin"></div>`;
+  for (let i = 0; i < 40 && location.hash === '#pending-' + sha; i++) {
+    try { const r = await gh(`/repos/${S.repo}/actions/runs?head_sha=${sha}&per_page=1`); if (r.workflow_runs?.length) { location.hash = 'run-' + r.workflow_runs[0].id; return; } } catch {}
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
+async function showRun(id) {
+  clearTimeout(timer);
+  let run = null, jobs = [];
+  try {
+    if (S.token) { run = await gh(`/repos/${S.repo}/actions/runs/${id}`); jobs = (await gh(`/repos/${S.repo}/actions/runs/${id}/jobs?per_page=60`)).jobs; }
+  } catch (e) { $('v-run').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  const report = jobs.find(j => jobKind(j.name) === 'report');
+  if (!S.token || run?.status === 'completed' || report?.conclusion === 'success') {
+    try { const res = await readJSON(RESULTS, `runs/${id}/results.json`); renderResults(res, run); return; }
+    catch { if (!S.token) { $('v-run').innerHTML = `<h2>No results yet</h2><p class="sub">Results for this run aren't published yet. Connect a token to watch it live.</p>`; return; } }
+  }
+  renderLive(run, jobs);
+  if (run && run.status !== 'completed' || (report && report.status !== 'completed') || !report) timer = setTimeout(() => location.hash === '#run-' + id && showRun(id), 8000);
+}
+function renderLive(run, jobs) {
+  const devs = jobs.filter(j => jobKind(j.name) === 'device'), done = devs.filter(j => j.status === 'completed').length;
+  const plan = jobs.find(j => jobKind(j.name) === 'plan');
+  const pct = devs.length ? Math.round(done / devs.length * 100) : 5;
+  $('v-run').innerHTML = `<h2>${run?.status === 'completed' ? 'Finishing up…' : 'Testing in progress'}</h2>
+  <p class="sub">${esc(run?.display_title || '')} · ${elapsed(run?.run_started_at)} · <a href="${esc(run?.html_url)}" target="_blank" rel="noopener">Open on GitHub</a></p>
+  <div class="stats"><div class="stat"><div class="n">${done}/${devs.length || '…'}</div><span>devices finished</span></div>
+  <div class="stat"><div class="n">${devs.filter(j => j.conclusion === 'failure').length}</div><span>job errors</span></div></div>
+  <div class="bar"><div style="width:${pct}%"></div></div>
+  ${!devs.length ? `<p>${plan?.status === 'completed' ? 'Starting devices…' : 'Planning devices…'}</p><div class="spin"></div>` : ''}
+  <div class="rack">${devs.map(j => { const step = j.steps?.find(s => s.status === 'in_progress')?.name || (j.status === 'queued' ? 'Waiting for a machine' : j.conclusion || '');
+    const [name, os, mode] = j.name.split(' · ');
+    return `<div class="ph ${esc(j.conclusion || '')}"><div class="scr">${j.status === 'completed' ? (j.conclusion === 'success' ? '✓' : '✕') : '<div class="spin"></div>'}</div><b>${esc(name)}</b><i>${esc([os, mode].filter(Boolean).join(' · '))}</i><i>${esc(step)} ${j.status === 'in_progress' ? '· ' + elapsed(j.started_at) : ''}</i></div>`; }).join('')}</div>
+  <p class="note">Updates every 8 seconds. You can close this page; results appear in History.</p>`;
+}
+let RES = null, FILTER = 'all';
+function renderResults(res, run) {
+  RES = res;
+  const s = res.summary, app = res.app || {}, st = res.settings || {};
+  const pr = res.problems || [], ui = res.ui_issues || [];
+  const devName = id => { const d = res.devices.find(x => x.id === id); return d ? `${d.name} · ${d.os} · ${d.mode}` : id; };
+  $('v-run').innerHTML = `
+  <h2>${s.passed === s.devices ? 'All devices passed' : `${s.devices - s.passed} of ${s.devices} devices need attention`}</h2>
+  <p class="sub">${esc(app.name || app.package || 'App')} ${esc(app.version || '')} · ${esc(st.title || (st.devices || '') + ' · ' + (st.platform || ''))} · ${new Date(res.finished).toLocaleString()} · <a href="${esc(res.run_url)}" target="_blank" rel="noopener">GitHub run</a></p>
+  <div class="stats">
+    <div class="stat"><div class="n ${s.passed === s.devices ? 'ok' : 'bad'}">${s.passed}/${s.devices}</div><span>devices passed</span></div>
+    <div class="stat"><div class="n ${pr.length ? 'bad' : 'ok'}">${pr.length}</div><span>problems</span></div>
+    <div class="stat"><div class="n ${ui.length ? 'warn' : 'ok'}">${ui.length}</div><span>UI issues</span></div>
+  </div>
+  <div class="card"><h3>Devices</h3>
+    <div class="filters" id="flt">${['all', 'failed', 'Android', 'iOS'].map(f => `<button class="ghost ${FILTER === f ? 'on' : ''}" data-f="${f}">${{all:'All',failed:'Needs attention',Android:'Android',iOS:'iOS'}[f]}</button>`).join('')}</div>
+    <div class="rack" id="devRack"></div>
+  </div>
+  <div class="card" id="devDetail"><p class="note">Tap a device to see its screenshots and details.</p></div>
+  <div class="card"><h3>Problems</h3>${pr.length ? pr.map(p => `<div class="prob">${p.shot ? `<img src="${esc(imgUrl(res.run_id, p.shot))}" alt="Screenshot" data-zoom>` : '<div></div>'}<div><b class="bad">${esc(p.kind)}</b> · ${esc(devName(p.device))}<br>${esc(p.where)}${p.log && p.log.trim() ? `<details><summary>Details</summary><pre>${esc(p.log.trim())}</pre></details>` : ''}</div></div>`).join('') : '<p class="ok">No crashes, freezes or failed tests. 🎉</p>'}</div>
+  <div class="card"><h3>UI and accessibility</h3>${ui.length ? `<table><thead><tr><th>Issue</th><th>Element</th><th>Detail</th><th class="num">Devices</th></tr></thead><tbody>${ui.map(g => `<tr><td class="warn">${esc(g.type)}</td><td>${esc(g.element)}</td><td>${esc(g.detail)}</td><td class="num">${g.devices.length}</td></tr>`).join('')}</tbody></table>` : '<p class="ok">No layout or accessibility issues found.</p>'}</div>`;
+  renderRack();
+  $('flt').onclick = e => { const f = e.target.dataset.f; if (!f) return; FILTER = f; document.querySelectorAll('#flt button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); renderRack(); };
+}
+function renderRack() {
+  const list = RES.devices.filter(d => FILTER === 'all' || (FILTER === 'failed' ? !d.passed : d.platform === FILTER));
+  $('devRack').innerHTML = list.map(d => `<button class="ph ${d.passed ? 'pass' : 'fail'}" data-d="${esc(d.id)}">
+    <div class="scr">${d.shots?.length ? `<img src="${esc(imgUrl(RES.run_id, d.shots.find(s => /screen-01|launch|ios-01/.test(s)) || d.shots[0]))}" alt="" loading="lazy">` : (d.passed ? '✓' : '✕')}</div>
+    <b>${esc(d.name)}</b><i>${esc(d.os)} · ${esc(d.mode)}</i><i class="${d.passed ? '' : 'bad'}">${d.passed ? 'Passed' : 'Needs attention'}</i></button>`).join('') || '<p class="note">No devices match.</p>';
+  $('devRack').onclick = e => { const b = e.target.closest('[data-d]'); if (b) renderDetail(b.dataset.d); };
+}
+function renderDetail(id) {
+  const d = RES.devices.find(x => x.id === id), fl = d.flows;
+  const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
+  $('devDetail').innerHTML = `<h3>${esc(d.name)} · ${esc(d.os)} · ${esc(d.mode)}</h3>
+  <table><tbody>
+  ${row('Result', d.passed ? '<span class="ok">Passed</span>' : '<span class="bad">Needs attention</span>')}
+  ${row('Installed', d.installed ? 'Yes' : '<span class="bad">No</span>')}
+  ${d.start_ms != null ? row('Cold start', `${d.start_ms} ms`) : ''}
+  ${d.screens != null ? row('Auto-explorer', `${d.screens} screens, ${d.taps} taps, ${d.crashes} crashes, ${d.anrs} freezes`) : ''}
+  ${d.monkey ? row('Random taps', d.monkey.startsWith('ok') ? `<span class="ok">${esc(d.monkey.split(':')[1])} events, no crash</span>` : `<span class="bad">${esc(d.monkey)}</span>`) : ''}
+  ${row('Scripted tests', !fl ? '—' : fl.failed ? `<span class="bad">${fl.failed} of ${fl.total} failed</span>` : `<span class="ok">${fl.total} passed</span>`)}
+  ${row('UI issues', d.ui_issues)}
+  </tbody></table>
+  <h3 style="margin-top:16px">Screenshots (${d.shots?.length || 0})</h3>
+  <div class="gal">${(d.shots || []).map(s => `<img src="${esc(imgUrl(RES.run_id, s))}" alt="${esc(s.split('/').pop())}" loading="lazy" data-zoom>`).join('') || '<p class="note">None</p>'}</div>`;
+  $('devDetail').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+document.addEventListener('click', e => { const img = e.target.closest('img[data-zoom]'); if (!img) return; $('lbImg').src = img.src; $('lbDlg').showModal(); });
+$('lbDlg').onclick = () => $('lbDlg').close();
+
+/* ---------- History ---------- */
+async function showHistory() {
+  const ul = $('histList');
+  let done = [], live = [];
+  try { done = await readJSON(RESULTS, 'runs.json') } catch {}
+  if (S.token) try { live = (await gh(`/repos/${S.repo}/actions/runs?branch=${S.branch}&per_page=10`)).workflow_runs.filter(r => r.status !== 'completed') } catch {}
+  const items = [
+    ...live.map(r => `<li><span class="spin" style="width:16px;height:16px"></span><a href="#run-${r.id}">${esc(r.display_title)}</a><span class="warn">${esc(r.status.replace('_', ' '))}</span><time>${new Date(r.created_at).toLocaleString()}</time></li>`),
+    ...done.map(r => { const s = r.summary || {}; const st = r.settings || {};
+      return `<li><span class="${s.passed === s.devices ? 'ok' : 'bad'}">${s.passed === s.devices ? '✓' : '✕'}</span><a href="#run-${esc(r.run_id)}">${esc(st.title || (r.app?.name || r.app?.package || 'Run'))}</a><span>${s.passed}/${s.devices} passed · ${s.problems} problems · ${s.ui_issues} UI</span><span class="tag">${esc(st.devices || '')} · ${esc(st.platform || '')}</span><time>${new Date(r.finished).toLocaleString()}</time></li>`; })];
+  ul.innerHTML = items.join('') || '<li class="note">No runs yet. Start one from New test.</li>';
+}
+
+/* ---------- Routing ---------- */
+async function route() {
+  clearTimeout(timer);
+  const h = location.hash.slice(1) || 'new';
+  const view = h.startsWith('run-') || h.startsWith('pending-') ? 'run' : h === 'history' ? 'history' : 'new';
+  ['new', 'run', 'history'].forEach(v => $('v-' + v).classList.toggle('hide', v !== view));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  if (view === 'new') { await loadCatalog(); renderNew(); }
+  if (view === 'history') showHistory();
+  if (h.startsWith('pending-')) showPending(h.slice(8));
+  if (h.startsWith('run-')) { $('v-run').innerHTML = '<div class="spin"></div>'; showRun(h.slice(4)); }
+}
+window.addEventListener('hashchange', route);
+renderConn(); route();
+}
+</script>
+</body>
+</html>
