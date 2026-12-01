@@ -2,7 +2,7 @@ name: Device test
 
 on:
   push:
-    branches: [main]
+    branches: [main, taplab-tests]
   workflow_dispatch:
     inputs:
       apk_url:
