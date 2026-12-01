@@ -37,7 +37,11 @@ def launch():
     time.sleep(2.5)
 
 
+DUMP_FAILS = 0
+
+
 def dump():
+    global DUMP_FAILS
     for _ in range(3):
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=25)
         x = adb("exec-out", "cat", "/sdcard/ui.xml")
@@ -48,6 +52,9 @@ def dump():
             except ET.ParseError:
                 pass
         time.sleep(1)
+    DUMP_FAILS += 1
+    if DUMP_FAILS <= 2:
+        print("uiautomator dump failed:", adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=25).strip()[:200])
     return None
 
 
@@ -175,6 +182,9 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
         screens[sig] = {"shot": shot, "title": title[:40], "reached_by": last}
 
     done = tapped.setdefault(sig, set())
+    if len(screens) == 1 and not tapped.get("_logged"):
+        tapped["_logged"] = True
+        print(f"first screen: {len(nodes(root))} nodes, {len(clickables(root))} tappable, focus={focus()}")
     todo = [n for n in clickables(root) if key(n) not in done]
     if not todo:
         stuck += 1
@@ -214,4 +224,5 @@ result = {
 }
 with open(os.path.join(OUT, "crawler.json"), "w") as f:
     json.dump(result, f, indent=1)
+print(f"dump failures: {DUMP_FAILS}")
 print(f"Explored {len(screens)} screens with {actions} taps; {len(crashes)} crashes, {len(anrs)} ANRs")

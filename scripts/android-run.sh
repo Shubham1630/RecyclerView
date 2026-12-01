@@ -31,8 +31,11 @@ if [ -d "flows/$PKG" ]; then
 fi
 
 echo "== Auto-explorer (no script needed)"
+# Maestro's driver keeps the UiAutomation connection, which blocks uiautomator dump.
+for d in dev.mobile.maestro.test dev.mobile.maestro; do adb shell am force-stop "$d" >/dev/null 2>&1; adb uninstall "$d" >/dev/null 2>&1; done
+sleep 2
 timeout 420 python3 scripts/crawler.py "$PKG" "$OUT" > "$OUT/crawler.log" 2>&1
-tail -n 5 "$OUT/crawler.log"
+tail -n 8 "$OUT/crawler.log"
 adb shell am force-stop "$PKG"
 
 echo "== Monkey: 800 random events"
