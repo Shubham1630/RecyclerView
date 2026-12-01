@@ -1,5 +1,32 @@
 [
  {
+  "run_id": "46767164948",
+  "finished": "2026-12-01T23:18:16+00:00",
+  "summary": {
+   "devices": 2,
+   "passed": 2,
+   "problems": 0,
+   "ui_issues": 14,
+   "coverage": 5
+  },
+  "settings": {
+   "platform": "android",
+   "devices": "custom",
+   "custom": [
+    "android-30-n5",
+    "android-34-p6"
+   ],
+   "apk_url": "https://github.com/appium/android-apidemos/releases/download/v6.0.2/ApiDemos-debug.apk",
+   "crawl_taps": 60,
+   "title": "Coverage check"
+  },
+  "app": {
+   "package": "io.appium.android.apis",
+   "name": "API Demos",
+   "version": "6.0.2"
+  }
+ },
+ {
   "run_id": "46750678560",
   "finished": "2026-12-01T21:45:12+00:00",
   "summary": {

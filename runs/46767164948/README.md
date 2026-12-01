@@ -1,0 +1,356 @@
+# TapLab results
+
+**2 of 2 devices passed** · 0 problem(s) · 14 UI issue(s) · App: `io.appium.android.apis`
+
+[Workflow run](https://github.com/Shubham1630/RecyclerView/actions/runs/46767164948)
+
+| Result | Device | OS | Mode | Cold start | Screens | Taps | Crashes | UI issues | Scripted |
+|---|---|---|---|---:|---:|---:|---:|---:|---|
+| ✅ | Nexus 5 (small) | Android 11 | Normal | 987 | 23 | 60 | 0 | 14 | ✅ |
+| ✅ | Pixel 6 | Android 14 | Normal | 3537 | 23 | 60 | 0 | 13 | ✅ |
+
+## Problems
+
+None 🎉
+
+## Coverage
+
+**5% of screens (activities) opened** — 17 of 333 · explorer found 23 unique screens, tapped 60 of 78 elements
+
+<details><summary>Not opened</summary>
+
+- .app.HelloWorld
+- .app.DialogActivity
+- .app.CustomDialogActivity
+- .app.QuickContactsDemo
+- .app.WallpaperActivity
+- .app.TranslucentActivity
+- .app.TranslucentBlurActivity
+- .app.Animation
+- .app.SaveRestoreState
+- .app.PersistentState
+- .app.ActivityRecreate
+- .app.FinishAffinity
+- .app.SoftInputModes
+- .app.ReceiveResult
+- .app.SendResult
+- .app.Forwarding
+- .app.ForwardTarget
+- .app.RedirectEnter
+- .app.RedirectMain
+- .app.RedirectGetter
+- .app.CustomTitle
+- .app.ReorderOnLaunch
+- .app.ReorderTwo
+- .app.ReorderThree
+- .app.ReorderFour
+- .app.SetWallpaperActivity
+- .app.ScreenOrientation
+- .app.PresentationActivity
+- .app.PresentationWithMediaRouterActivity
+- .app.SecureWindowActivity
+- .app.SecureDialogActivity
+- .app.SecureSurfaceViewActivity
+- .app.FragmentAlertDialog
+- .app.FragmentArguments
+- .app.FragmentCustomAnimations
+- .app.FragmentHideShow
+- .app.FragmentContextMenu
+- .app.FragmentDialog
+- .app.FragmentDialogOrActivity
+- .app.FragmentLayout
+- .app.FragmentLayout$DetailsActivity
+- .app.FragmentListArray
+- .app.FragmentMenu
+- .app.FragmentNestingTabs
+- .app.FragmentRetainInstance
+- .app.FragmentReceiveResult
+- .app.FragmentStack
+- .app.FragmentTabs
+- .app.LoaderCursor
+- .app.LoaderCustom
+- .app.LoaderThrottle
+- .app.LoaderRetained
+- .app.Intents
+- .app.IntentActivityFlags
+- .app.LocalServiceActivities$Controller
+- .app.LocalServiceActivities$Binding
+- .app.MessengerServiceActivities$Binding
+- .app.RemoteService$Controller
+- .app.RemoteService$Binding
+- .app.RemoteService$BindingOptions
+- .app.ServiceStartArguments$Controller
+- .app.ForegroundService$Controller
+- .app.IsolatedService$Controller
+- .app.AlarmController
+- .app.AlarmService
+- .app.LocalSample
+- .app.ContactsFilter
+- .app.NotifyWithText
+- .app.IncomingMessage
+- .app.IncomingMessageView
+- .app.IncomingMessageInterstitial
+- .app.NotificationDisplay
+- .app.StatusBarNotifications
+- .app.NotifyingController
+- .app.AlertDialogSamples
+- .app.SearchInvoke
+- .app.SearchQueryResults
+- .app.LauncherShortcuts
+- .app.CreateShortcuts
+- .app.MenuInflateFromXml
+- .app.DeviceAdminSample
+- .app.VoiceRecognition
+- .app.TextToSpeechActivity
+- .app.ActionBarUsage
+- .app.ActionBarDisplayOptions
+- .app.ActionBarTabs
+- .app.ActionBarSettingsActionProviderActivity
+- .app.ActionBarShareActionProviderActivity
+- .preference.FragmentPreferences
+- .preference.PreferenceWithHeaders
+- .preference.PreferencesFromCode
+- .preference.AdvancedPreferences
+- .preference.LaunchingPreferences
+- .preference.PreferenceDependencies
+- .preference.DefaultValues
+- .preference.SwitchPreference
+- .content.ClipboardSample
+- .content.ExternalStorage
+- .content.StyledText
+- .content.ResourcesLayoutReference
+- .content.ResourcesWidthAndHeight
+- .content.ResourcesSmallestWidth
+- .content.ReadAsset
+- .content.ResourcesSample
+- .content.PickContact
+- .content.InstallApk
+- .os.Sensors
+- .os.RotationVectorDemo
+- .os.SmsMessagingDemo
+- .os.SmsReceivedDialog
+- .animation.AnimationSeeking
+- .animation.ListFlipper
+- .animation.ReversingAnimation
+- .animation.MultiPropertyAnimation
+- .animation.Transition3d
+- .view.TextClockDemo
+- .view.ChronometerDemo
+- .view.WebView1
+- .view.WebView2
+- .view.WebView3
+- .view.RelativeLayout1
+- .view.RelativeLayout2
+- .view.LinearLayout1
+- .view.LinearLayout2
+- .view.LinearLayout3
+- .view.LinearLayout4
+- .view.LinearLayout5
+- .view.LinearLayout6
+- .view.LinearLayout7
+- .view.LinearLayout8
+- .view.LinearLayout9
+- .view.LinearLayout10
+- .view.RadioGroup1
+- .view.ScrollView1
+- .view.ScrollView2
+- .view.HorizontalScrollView1
+- .view.Tabs1
+- .view.Tabs2
+- .view.Tabs3
+- .view.Tabs4
+- .view.Tabs5
+- .view.Tabs6
+- .view.InternalSelectionScroll
+- .view.TableLayout1
+- .view.TableLayout2
+- .view.TableLayout3
+- .view.TableLayout4
+- .view.TableLayout5
+- .view.TableLayout6
+- .view.TableLayout7
+- .view.TableLayout8
+- .view.TableLayout9
+- .view.TableLayout10
+- .view.TableLayout11
+- .view.TableLayout12
+- .view.GridLayout1
+- .view.GridLayout2
+- .view.GridLayout3
+- .view.Baseline1
+- .view.Baseline2
+- .view.Baseline3
+- .view.Baseline4
+- .view.Baseline6
+- .view.Baseline7
+- .view.BaselineNested1
+- .view.BaselineNested2
+- .view.BaselineNested3
+- .view.ScrollBar1
+- .view.ScrollBar2
+- .view.ScrollBar3
+- .view.Visibility1
+- .view.List1
+- .view.List2
+- .view.List3
+- .view.List4
+- .view.List5
+- .view.List6
+- .view.List7
+- .view.List8
+- .view.List9
+- .view.List10
+- .view.List11
+- .view.List12
+- .view.List13
+- .view.List14
+- .view.List15
+- .view.List16
+- .view.List17
+- .view.ExpandableList1
+- .view.ExpandableList2
+- .view.ExpandableList3
+- .view.CustomView1
+- .view.Gallery1
+- .view.Gallery2
+- .view.Spinner1
+- .view.Grid1
+- .view.Grid2
+- .view.Grid3
+- .view.ImageView1
+- .view.ImageSwitcher1
+- .view.TextSwitcher1
+- .view.ImageButton1
+- .view.Animation1
+- .view.Animation2
+- .view.Animation3
+- .view.LayoutAnimation1
+- .view.LayoutAnimation2
+- .view.LayoutAnimation3
+- .view.LayoutAnimation4
+- .view.LayoutAnimation5
+- .view.LayoutAnimation6
+- .view.LayoutAnimation7
+- .view.Controls1
+- .view.Controls2
+- .view.Controls3
+- .view.Controls4
+- .view.Controls5
+- .view.Controls6
+- .view.TextFields
+- .view.AutoComplete1
+- .view.AutoComplete2
+- .view.AutoComplete3
+- .view.AutoComplete4
+- .view.AutoComplete5
+- .view.AutoComplete6
+- .view.ProgressBar1
+- .view.ProgressBar2
+- .view.ProgressBar3
+- .view.ProgressBar4
+- .view.SeekBar1
+- .view.RatingBar1
+- .view.Focus1
+- .view.Focus2
+- .view.Focus3
+- .view.InternalSelectionFocus
+- .view.Focus5
+- .view.DateWidgets1
+- .view.DateWidgets2
+- .view.PopupMenu1
+- .view.SearchViewActionBar
+- .view.SearchViewAlwaysVisible
+- .view.SearchViewFilterMode
+- .view.RotatingButton
+- .view.SecureView
+- .view.SplitTouchView
+- .view.DragAndDropDemo
+- .view.GameControllerInput
+- .view.Hover
+- .view.OverscanActivity
+- .view.ContentBrowserActivity
+- .view.VideoPlayerActivity
+- .view.Switches
+- .view.CustomPicker1
+- .graphics.kube.Kube
+- .graphics.Compass
+- .graphics.CameraPreview
+- .graphics.CompressedTextureActivity
+- .graphics.CubeMapActivity
+- .graphics.FrameBufferObjectActivity
+- .graphics.GLSurfaceViewActivity
+- .graphics.GLES20Activity
+- .graphics.MatrixPaletteActivity
+- .graphics.TranslucentGLSurfaceViewActivity
+- .graphics.TriangleActivity
+- .graphics.spritetext.SpriteTextActivity
+- .graphics.TouchRotateActivity
+- .graphics.PolyToPoly
+- .graphics.ScaleToFit
+- .graphics.RoundRects
+- .graphics.ShapeDrawable1
+- .graphics.SurfaceViewOverlay
+- .graphics.WindowSurface
+- .graphics.TextAlign
+- .graphics.Arcs
+- .graphics.Patterns
+- .graphics.Clipping
+- .graphics.Layers
+- .graphics.UnicodeChart
+- .graphics.PathFillTypes
+- .graphics.Vertices
+- .graphics.AnimateDrawables
+- .graphics.SensorTest
+- .graphics.AlphaBitmap
+- .graphics.Regions
+- .graphics.Sweep
+- .graphics.BitmapMesh
+- .graphics.MeasureText
+- .graphics.Typefaces
+- .graphics.FingerPaint
+- .graphics.ColorMatrixSample
+- .graphics.BitmapDecode
+- .graphics.ColorFilters
+- .graphics.CreateBitmap
+- .graphics.DrawPoints
+- .graphics.TouchPaint
+- .graphics.BitmapPixels
+- .graphics.Xfermodes
+- .graphics.PathEffects
+- .graphics.GradientDrawable1
+- .graphics.PurgeableBitmap
+- .Purgeable
+- .graphics.DensityActivity
+- .media.MediaPlayerDemo
+- .media.MediaPlayerDemo_Audio
+- .media.MediaPlayerDemo_Video
+- .media.VideoViewDemo
+- .media.AudioFxDemo
+- .appwidget.ExampleAppWidgetConfigure
+- .text.Link
+- .text.Marquee
+- .text.LogTextBox1
+- .text.KeyEventText
+- .text.Unicode
+- .nfc.ForegroundDispatch
+- .nfc.TechFilter
+- .nfc.ForegroundNdefPush
+
+</details>
+
+## UI and accessibility issues
+
+- **No label for screen readers** — “button”: icon/button has no text or contentDescription (2 device(s))
+- **Small tap target** — “button”: 32×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Off”: 40×41 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “On”: 40×41 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “End Immediately”: 96×37 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Custom Animations”: 155×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Hide (GONE)”: 111×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “In”: 43×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Out”: 54×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Changing-In”: 106×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “Changing-Out”: 117×32 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “1”: 33×30 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “More options”: 40×48 dp (guideline: 48×48 dp) (2 device(s))
+- **Small tap target** — “tasklist_finished”: 39×48 dp (guideline: 48×48 dp) (1 device(s))
