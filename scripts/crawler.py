@@ -106,7 +106,8 @@ def clickables(root):
             out.append(n)
             seen.add(id(n))
     for parent in root.iter("node"):
-        if parent.get("scrollable") != "true" or not re.search(r"List|Recycler|Grid|Scroll", parent.get("class", "")):
+        is_list = re.search(r"ListView|RecyclerView|GridView|ScrollView|LazyColumn|LazyList", parent.get("class", ""))
+        if not (is_list or parent.get("scrollable") == "true"):
             continue
         for child in list(parent)[:8]:  # first rows only, to keep exploring broad
             if usable(child) and id(child) not in seen and rows < 12:
