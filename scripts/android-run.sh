@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Runs every TapLab check on the booted emulator. Never fails the job:
-# results are written to out/ and judged by scripts/report.py.
+# results go to out/ and are judged by scripts/report.py.
+# Usage: android-run.sh <package> <mode: normal|dark|font|landscape>
 set -u
 PKG="$1"
+MODE="${2:-normal}"
 OUT=out
 mkdir -p "$OUT/shots"
+export MAESTRO_CLI_NO_ANALYTICS=1
 
 adb wait-for-device
 echo "== Install $PKG"
@@ -14,11 +17,20 @@ if ! adb install -r -g app.apk > "$OUT/install.txt" 2>&1; then
 fi
 cat "$OUT/install.txt"
 
+echo "== Mode: $MODE"
+case "$MODE" in
+  dark)      adb shell cmd uimode night yes ;;
+  font)      adb shell settings put system font_scale 1.3 ;;
+  landscape) adb shell settings put system accelerometer_rotation 0
+             adb shell settings put system user_rotation 1 ;;
+esac
+sleep 1
+
 echo "== Cold start time"
 ACT=$(adb shell cmd package resolve-activity --brief "$PKG" | tail -n 1 | tr -d '\r')
 adb shell am start -W -n "$ACT" > "$OUT/launch.txt" 2>&1
 cat "$OUT/launch.txt"
-sleep 3
+sleep 2
 adb exec-out screencap -p > "$OUT/shots/00-launch.png"
 adb shell am force-stop "$PKG"
 
@@ -28,19 +40,21 @@ if [ -d "flows/$PKG" ]; then
   tail -n 20 "$OUT/maestro.txt"
   find . -maxdepth 3 -name '*.png' -not -path './out/*' -exec mv {} "$OUT/shots/" \; 2>/dev/null
   adb shell am force-stop "$PKG"
+  # Maestro's driver holds the UiAutomation connection, which blocks uiautomator dump.
+  for d in dev.mobile.maestro.test dev.mobile.maestro; do
+    adb shell am force-stop "$d" >/dev/null 2>&1
+    adb uninstall "$d" >/dev/null 2>&1
+  done
 fi
 
 echo "== Auto-explorer (no script needed)"
-# Maestro's driver keeps the UiAutomation connection, which blocks uiautomator dump.
-for d in dev.mobile.maestro.test dev.mobile.maestro; do adb shell am force-stop "$d" >/dev/null 2>&1; adb uninstall "$d" >/dev/null 2>&1; done
-sleep 2
-timeout 420 python3 scripts/crawler.py "$PKG" "$OUT" > "$OUT/crawler.log" 2>&1
-tail -n 8 "$OUT/crawler.log"
+timeout $(( ${CRAWL_SECONDS:-300} + 60 )) python3 scripts/crawler.py "$PKG" "$OUT" > "$OUT/crawler.log" 2>&1
+tail -n 4 "$OUT/crawler.log"
 adb shell am force-stop "$PKG"
 
-echo "== Monkey: 800 random events"
-adb shell monkey -p "$PKG" -s 42 --throttle 60 --pct-syskeys 0 --ignore-security-exceptions -v 800 > "$OUT/monkey.txt" 2>&1
-grep -E "Events injected|// CRASH|NOT RESPONDING|Monkey finished" "$OUT/monkey.txt" | head -n 5
+echo "== Monkey: ${MONKEY_EVENTS:-800} random events"
+adb shell monkey -p "$PKG" -s 42 --throttle 50 --pct-syskeys 0 --ignore-security-exceptions -v "${MONKEY_EVENTS:-800}" > "$OUT/monkey.txt" 2>&1
+grep -E "Events injected|// CRASH|NOT RESPONDING" "$OUT/monkey.txt" | head -n 3
 
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1
 exit 0

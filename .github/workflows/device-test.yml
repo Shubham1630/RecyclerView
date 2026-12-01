@@ -1,57 +1,78 @@
 name: Device test
 
+# Start a run from the TapLab web app (it commits run-request.json to this branch),
+# from Actions → "Run workflow" (when this file is on the default branch), or by pushing.
 on:
   push:
     branches: [main, taplab-tests]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "web/**"]
   workflow_dispatch:
     inputs:
+      platform:
+        description: "Platforms"
+        type: choice
+        options: [both, android, ios]
+        default: both
+      devices:
+        description: "Devices: one, quick (6), full (23) or custom"
+        type: choice
+        options: [quick, one, full, custom]
+        default: quick
+      custom_devices:
+        description: "For custom: device ids from devices.json, comma-separated"
+        required: false
       apk_url:
-        description: "Direct download URL of the APK to test (blank = ApiDemos sample)"
+        description: "Direct APK download URL (blank = ApiDemos sample)"
         required: false
-      crawl_actions:
-        description: "Max taps for the auto-explorer on each device"
-        required: false
+      crawl_taps:
+        description: "Auto-explorer taps per device"
         default: "60"
 
 permissions:
   contents: write
 
-env:
-  APK_URL: ${{ github.event.inputs.apk_url || 'https://github.com/appium/android-apidemos/releases/download/v6.0.2/ApiDemos-debug.apk' }}
-  CRAWL_ACTIONS: ${{ github.event.inputs.crawl_actions || '60' }}
-
 jobs:
+  plan:
+    name: Plan devices
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.p.outputs.android }}
+      ios: ${{ steps.p.outputs.ios }}
+      android_count: ${{ steps.p.outputs.android_count }}
+      ios_count: ${{ steps.p.outputs.ios_count }}
+      android_parallel: ${{ steps.p.outputs.android_parallel }}
+      ios_parallel: ${{ steps.p.outputs.ios_parallel }}
+      apk_url: ${{ steps.p.outputs.apk_url }}
+      crawl_taps: ${{ steps.p.outputs.crawl_taps }}
+      crawl_seconds: ${{ steps.p.outputs.crawl_seconds }}
+      settings: ${{ steps.p.outputs.settings }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          EVENT: ${{ github.event_name }}
+          PLATFORM: ${{ github.event.inputs.platform }}
+          DEVICES: ${{ github.event.inputs.devices }}
+          CUSTOM: ${{ github.event.inputs.custom_devices }}
+          APK_URL: ${{ github.event.inputs.apk_url }}
+          CRAWL_TAPS: ${{ github.event.inputs.crawl_taps }}
+        run: python3 scripts/plan.py
+
   android:
-    name: ${{ matrix.name }} · API ${{ matrix.api }}
+    name: ${{ matrix.name }} · API ${{ matrix.api }} · ${{ matrix.mode }}
+    needs: plan
+    if: needs.plan.outputs.android_count != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: ${{ fromJSON(needs.plan.outputs.android_parallel) }}
       matrix:
-        include:
-          - { api: 26, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 26, profile: "Nexus 5", name: "Nexus 5 (small)", slug: n5 }
-          - { api: 27, profile: pixel_6,   name: "Pixel 6",   slug: p6, arch: x86 }
-          - { api: 27, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc, arch: x86 }
-          - { api: 28, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 28, profile: pixel_3a,  name: "Pixel 3a",  slug: p3a }
-          - { api: 29, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 29, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc }
-          - { api: 30, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 30, profile: "Nexus 5", name: "Nexus 5 (small)", slug: n5 }
-          - { api: 31, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 31, profile: pixel_4,   name: "Pixel 4",   slug: p4 }
-          - { api: 32, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 32, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc }
-          - { api: 33, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 33, profile: pixel_3a,  name: "Pixel 3a",  slug: p3a }
-          - { api: 34, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 34, profile: pixel_c,   name: "Pixel C (tablet)", slug: pc }
-          - { api: 35, profile: pixel_6,   name: "Pixel 6",   slug: p6 }
-          - { api: 35, profile: pixel_4,   name: "Pixel 4",   slug: p4 }
-
+        include: ${{ fromJSON(needs.plan.outputs.android) }}
+    env:
+      APK_URL: ${{ needs.plan.outputs.apk_url }}
+      CRAWL_ACTIONS: ${{ needs.plan.outputs.crawl_taps }}
+      CRAWL_SECONDS: ${{ needs.plan.outputs.crawl_seconds }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,17 +88,29 @@ jobs:
           java-version: "17"
 
       - name: Download APK and read its package name
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -fsSL -o app.apk "$APK_URL"
+          if [[ "$APK_URL" == repo:* ]]; then
+            IFS=: read -r _ BR P <<< "$APK_URL"
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw+json" \
+              -o app.apk "https://api.github.com/repos/${{ github.repository }}/contents/$P?ref=$BR"
+          else
+            curl -fsSL -o app.apk "$APK_URL"
+          fi
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)
-          PKG=$("$AAPT" dump badging app.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-          echo "Package: $PKG"
+          BADGE=$("$AAPT" dump badging app.apk)
+          PKG=$(echo "$BADGE" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          VER=$(echo "$BADGE" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)
+          LABEL=$(echo "$BADGE" | sed -n "s/^application-label:'\(.*\)'/\1/p" | head -n 1)
+          echo "Package: $PKG $VER ($LABEL)"
           echo "PKG=$PKG" >> "$GITHUB_ENV"
           mkdir -p out/shots
-          printf '{"platform":"Android","name":"%s","api":%s,"profile":"%s","package":"%s"}' \
-            "${{ matrix.name }}" "${{ matrix.api }}" "${{ matrix.profile }}" "$PKG" > out/config.json
+          python3 -c 'import json,sys; print(json.dumps(dict(platform="Android", id=sys.argv[1], name=sys.argv[2], api=int(sys.argv[3]), profile=sys.argv[4], mode=sys.argv[5], package=sys.argv[6], version=sys.argv[7], app=sys.argv[8])))' \
+            "${{ matrix.id }}" "${{ matrix.name }}" "${{ matrix.api }}" "${{ matrix.profile }}" "${{ matrix.mode }}" "$PKG" "$VER" "$LABEL" > out/config.json
 
       - name: Install Maestro
+        if: hashFiles(format('flows/{0}/*.yaml', env.PKG)) != ''
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
@@ -86,55 +119,37 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: ${{ matrix.arch || 'x86_64' }}
+          arch: ${{ matrix.arch }}
           target: google_apis
           profile: ${{ matrix.profile }}
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash scripts/android-run.sh "$PKG"
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          script: bash scripts/android-run.sh "$PKG" "${{ matrix.mode }}"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-${{ matrix.api }}-${{ matrix.slug }}
+          name: ${{ matrix.id }}
           path: out/
 
   ios:
-    name: iOS · ${{ matrix.name }}
+    name: iOS · ${{ matrix.name }} · ${{ matrix.mode }}
+    needs: plan
+    if: needs.plan.outputs.ios_count != '0'
     runs-on: macos-15
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.ios_parallel) }}
       matrix:
-        include:
-          - { name: "iPhone 16", pattern: "iPhone 16", slug: iphone16 }
-          - { name: "iPhone SE", pattern: "iPhone SE", slug: iphonese }
-          - { name: "iPad", pattern: "iPad", slug: ipad }
+        include: ${{ fromJSON(needs.plan.outputs.ios) }}
     env:
       MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+      MAESTRO_CLI_NO_ANALYTICS: "1"
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Install Maestro and XcodeGen
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-          brew install xcodegen
-
-      - name: Build the sample iOS app for the simulator
-        working-directory: ios-sample
-        run: |
-          xcodegen generate
-          xcodebuild -project TapLabSample.xcodeproj -target TapLabSample -sdk iphonesimulator \
-            -configuration Debug SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build -quiet
-          ls build/Debug-iphonesimulator
-
-      - name: Boot simulator and install the app
+      - name: Pick a simulator and start booting it (boots while the app builds)
         run: |
           mkdir -p out/shots
           read -r UDID OSV DEV < <(xcrun simctl list devices available -j | python3 -c '
@@ -154,31 +169,55 @@ jobs:
           ' "${{ matrix.pattern }}")
           DEV=${DEV//_/ }
           echo "Using $DEV, iOS $OSV ($UDID)"
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          { echo "UDID=$UDID"; echo "OSV=$OSV"; echo "DEV=$DEV"; } >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Maestro and XcodeGen
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          brew install xcodegen
+
+      - name: Build the sample iOS app for the simulator
+        working-directory: ios-sample
+        run: |
+          xcodegen generate
+          xcodebuild -project TapLabSample.xcodeproj -target TapLabSample -sdk iphonesimulator \
+            -configuration Debug SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build -quiet
+
+      - name: Wait for boot, set mode, install app
+        run: |
           xcrun simctl bootstatus "$UDID" -b
+          case "${{ matrix.mode }}" in
+            dark)       xcrun simctl ui "$UDID" appearance dark ;;
+            large-text) xcrun simctl ui "$UDID" content_size extra-extra-extra-large ;;
+          esac
           INSTALLED=false
           xcrun simctl install "$UDID" ios-sample/build/Debug-iphonesimulator/TapLabSample.app && INSTALLED=true
-          printf '{"platform":"iOS","name":"%s","os":"iOS %s","installed":%s,"package":"com.taplab.sample"}' \
-            "$DEV" "$OSV" "$INSTALLED" > out/config.json
+          python3 -c 'import json,sys; print(json.dumps(dict(platform="iOS", id=sys.argv[1], name=sys.argv[2], os="iOS "+sys.argv[3], mode=sys.argv[4], installed=sys.argv[5]=="true", package="com.taplab.sample", app="TapLab Sample")))' \
+            "${{ matrix.id }}" "$DEV" "$OSV" "${{ matrix.mode }}" "$INSTALLED" > out/config.json
 
       - name: Run Maestro flows
         run: |
           maestro --device "$UDID" test flows-ios --format junit --output out/maestro.xml > out/maestro.txt 2>&1 || true
           tail -n 30 out/maestro.txt
           find . -maxdepth 2 -name '*.png' -not -path './out/*' -exec mv {} out/shots/ \;
-          xcrun simctl io "$UDID" screenshot out/shots/ios-99-final.png || true
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-${{ matrix.slug }}
+          name: ${{ matrix.id }}
           path: out/
 
   report:
     name: Build results page
-    needs: [android, ios]
-    if: always()
+    needs: [plan, android, ios]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -190,17 +229,30 @@ jobs:
       - name: Build report
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+          SETTINGS: ${{ needs.plan.outputs.settings }}
         run: python3 scripts/report.py results site
 
-      - name: Publish to the taplab-results branch
+      - name: Publish to the taplab-results branch (web app + run history)
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          cd site
-          git init -q -b taplab-results
+          URL="https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          if ! git clone -q --depth 1 --branch taplab-results "$URL" pub; then
+            mkdir pub && git -C pub init -q -b taplab-results
+          fi
+          rm -f pub/README.md
+          mkdir -p "pub/runs/$RUN_ID"
+          cp -r site/. "pub/runs/$RUN_ID/"
+          cp -r web/. pub/
+          cp devices.json pub/
+          touch pub/.nojekyll
+          python3 scripts/index_runs.py pub "$RUN_ID"
+          cd pub
           git config user.name "TapLab bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "TapLab results for run ${{ github.run_number }}"
-          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:taplab-results
-          echo "Results page: ${{ github.server_url }}/${{ github.repository }}/tree/taplab-results" >> "$GITHUB_STEP_SUMMARY"
+          git push -q "$URL" HEAD:taplab-results
+          echo "Results: ${{ github.server_url }}/${{ github.repository }}/tree/taplab-results/runs/$RUN_ID" >> "$GITHUB_STEP_SUMMARY"

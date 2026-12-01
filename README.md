@@ -1,20 +1,24 @@
 # TapLab device tests
 
-Real device testing on GitHub Actions — **20 Android emulators + 3 iOS simulators in parallel**.
+Real device testing on GitHub Actions — **up to 20 Android emulators + 3 iOS simulators in parallel**.
+
+## Start a test
+- **Web app:** open the TapLab page (GitHub Pages, `taplab-results` branch) → pick app, platform (Android / iOS / both),
+  devices (one / quick / full / pick your own) and depth → **Start test**. Watch every device live; results and screenshots appear when done.
+- **GitHub:** Actions → *Device test* → *Run workflow* (when this workflow is on the default branch).
+- **Push:** any push to `taplab-tests` runs the settings in `run-request.json` (quick set by default).
 
 ## What runs on every device
-| Check | Needs a script? | What it finds |
+| Check | Needs a script? | Finds |
 |---|---|---|
-| Install + cold start time | No | Install failures, slow launch |
-| **Auto-explorer** (`scripts/crawler.py`) | No | Taps every button on every reachable screen, types into fields, screenshots each new screen, catches crashes and freezes |
-| **Monkey** (800 random events) | No | Crashes under random use |
-| Maestro flows (`flows/<package>/`) | Yes | Your exact user journeys, e.g. login |
+| Install + cold start | No | Install failures, slow launch |
+| Auto-explorer (`scripts/crawler.py`) | No | Taps every button and list row on every reachable screen; crashes, freezes |
+| Layout & accessibility | No | Small tap targets, overlapping buttons, cut-off text, unlabeled icons |
+| Modes (dark, large font, landscape) | No | Each device tests one mode (see `devices.json`) |
+| Monkey (800 random events) | No | Crashes under random use |
+| Maestro flows (`flows/<package>/`) | Yes | Your end-to-end test cases |
 
-iOS jobs build `ios-sample/` and run `flows-ios/` on iPhone 16, iPhone SE and iPad simulators.
+iOS builds `ios-sample/` and runs `flows-ios/` on iPhone 16, iPhone SE (large text) and iPad (dark).
 
-## Results
-After each run, open the **`taplab-results`** branch: a page with a pass/fail table for all devices, every problem with its stack trace and screenshot, and screenshots from every device.
-
-## Test your own Android app
-Actions → **Device test** → **Run workflow** → paste a direct APK download URL.
-Optional: add Maestro flows in `flows/<your.package.name>/`.
+## Devices
+Edit `devices.json` to add devices, change modes, or choose the quick set.

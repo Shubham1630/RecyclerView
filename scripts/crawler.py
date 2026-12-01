@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """TapLab auto-explorer for Android.
 
-Needs no test script: it opens the app, taps every clickable element on every
-screen it can reach, types into text fields, screenshots each new screen, and
-records crashes and ANRs ("app not responding").
+Needs no test script: opens the app, taps every clickable element and list row on
+every reachable screen, types into text fields, screenshots each new screen, and
+records crashes, ANRs and UI problems:
+  - tap target smaller than 48dp           - clickable elements overlapping
+  - text cut off ("…")                      - icon button with no label for screen readers
 
-Usage: crawler.py <package> <out_dir>      (env CRAWL_ACTIONS = max taps, default 60)
+Usage: crawler.py <package> <out_dir>
+Env:   CRAWL_ACTIONS (max taps, default 60), CRAWL_SECONDS (time limit, default 300)
 """
 import hashlib
 import json
@@ -18,7 +21,8 @@ import xml.etree.ElementTree as ET
 
 PKG, OUT = sys.argv[1], sys.argv[2]
 MAX_ACTIONS = int(os.environ.get("CRAWL_ACTIONS", "60"))
-TIME_LIMIT = 360  # seconds
+TIME_LIMIT = int(os.environ.get("CRAWL_SECONDS", "300"))
+SETTLE = 0.8  # seconds to wait after a tap
 SKIP = re.compile(r"log ?out|sign ?out|delete|remove|uninstall|buy|purchase|pay|subscribe|reset|erase", re.I)
 SHOTS = os.path.join(OUT, "shots")
 os.makedirs(SHOTS, exist_ok=True)
@@ -32,30 +36,41 @@ def adb(*args, timeout=30, binary=False):
         return b"" if binary else ""
 
 
-def launch():
-    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
-    time.sleep(2.5)
+def parse(x):
+    i, j = x.find("<hierarchy"), x.rfind("</hierarchy>")
+    if i < 0 or j < i:
+        return None
+    try:
+        return ET.fromstring(x[i:j + len("</hierarchy>")])
+    except ET.ParseError:
+        return None
 
 
+FAST_DUMP = True
 DUMP_FAILS = 0
 
 
 def dump():
-    global DUMP_FAILS
+    """One adb call (dump straight to stdout); falls back to dump-to-file on old images."""
+    global FAST_DUMP, DUMP_FAILS
     for _ in range(3):
+        if FAST_DUMP:
+            root = parse(adb("exec-out", "uiautomator", "dump", "/dev/tty", timeout=25))
+            if root is not None:
+                return root
+            FAST_DUMP = False
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=25)
-        x = adb("exec-out", "cat", "/sdcard/ui.xml")
-        i, j = x.find("<hierarchy"), x.rfind("</hierarchy>")
-        if i >= 0 and j > i:
-            try:
-                return ET.fromstring(x[i:j + len("</hierarchy>")])
-            except ET.ParseError:
-                pass
-        time.sleep(1)
+        root = parse(adb("exec-out", "cat", "/sdcard/ui.xml"))
+        if root is not None:
+            return root
+        time.sleep(0.7)
     DUMP_FAILS += 1
-    if DUMP_FAILS <= 2:
-        print("uiautomator dump failed:", adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", timeout=25).strip()[:200])
     return None
+
+
+def launch():
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    time.sleep(2)
 
 
 def focus():
@@ -98,23 +113,57 @@ def usable(n):
 
 
 def clickables(root):
-    """Buttons and other clickable views, plus rows of lists (ListView/RecyclerView
-    rows are often not marked clickable because the list handles the tap)."""
+    """Clickable views plus list rows (rows are often not marked clickable)."""
     out, seen, rows = [], set(), 0
     for n in nodes(root):
-        if n.get("clickable") == "true" and usable(n) and id(n) not in seen:
+        if n.get("clickable") == "true" and usable(n):
             out.append(n)
             seen.add(id(n))
     for parent in root.iter("node"):
         is_list = re.search(r"ListView|RecyclerView|GridView|ScrollView|LazyColumn|LazyList", parent.get("class", ""))
         if not (is_list or parent.get("scrollable") == "true"):
             continue
-        for child in list(parent)[:8]:  # first rows only, to keep exploring broad
+        for child in list(parent)[:8]:
             if usable(child) and id(child) not in seen and rows < 12:
                 out.append(child)
                 seen.add(id(child))
                 rows += 1
     return out
+
+
+def has_text(n):
+    return any((c.get("text") or c.get("content-desc")) for c in n.iter("node"))
+
+
+def ui_issues(root, density):
+    """Layout and accessibility checks on one screen."""
+    dp = density / 160.0
+    found = []
+    real = [n for n in nodes(root) if n.get("clickable") == "true" and n.get("package") == PKG and bounds(n)]
+    for n in real:
+        x1, y1, x2, y2 = bounds(n)
+        w, h = (x2 - x1) / dp, (y2 - y1) / dp
+        if min(w, h) < 44:  # Android guideline is 48dp; 44 leaves room for rounding
+            found.append(("Small tap target", n, f"{w:.0f}×{h:.0f} dp (guideline: 48×48 dp)"))
+        if not has_text(n) and re.search(r"Image|Button|View$|FrameLayout", n.get("class", "")):
+            found.append(("No label for screen readers", n, "icon/button has no text or contentDescription"))
+    for i, a in enumerate(real):
+        for b in real[i + 1:]:
+            ax1, ay1, ax2, ay2 = bounds(a)
+            bx1, by1, bx2, by2 = bounds(b)
+            ix, iy = min(ax2, bx2) - max(ax1, bx1), min(ay2, by2) - max(ay1, by1)
+            if ix <= 0 or iy <= 0:
+                continue
+            inside = (ax1 <= bx1 and ay1 <= by1 and ax2 >= bx2 and ay2 >= by2) or \
+                     (bx1 <= ax1 and by1 <= ay1 and bx2 >= ax2 and by2 >= ay2)
+            small = min((ax2 - ax1) * (ay2 - ay1), (bx2 - bx1) * (by2 - by1))
+            if not inside and ix * iy > 0.3 * small:
+                found.append(("Overlapping buttons", a, f"overlaps “{label(b)}”"))
+    for n in nodes(root):
+        t = n.get("text", "")
+        if n.get("package") == PKG and t.endswith(("…", "...")) and "EditText" not in n.get("class", ""):
+            found.append(("Text cut off", n, f"shows “{t[-40:]}”"))
+    return found
 
 
 def problem(root):
@@ -145,7 +194,10 @@ def screenshot(name):
         f.write(adb("exec-out", "screencap", "-p", binary=True, timeout=30))
 
 
-screens, tapped, crashes, anrs, trail = {}, {}, [], [], []
+m = re.findall(r"density: (\d+)", adb("shell", "wm", "density"))
+DENSITY = int(m[-1]) if m else 420
+
+screens, tapped, crashes, anrs, trail, issues, seen_issues = {}, {}, [], [], [], [], set()
 actions, stuck, last = 0, 0, "app launch"
 crash_len = len(adb("logcat", "-b", "crash", "-d"))
 start = time.time()
@@ -167,9 +219,9 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
         launch()
         continue
 
-    if focus() != PKG and not any(n.get("package") == PKG for n in nodes(root)):
+    if not any(n.get("package") == PKG for n in nodes(root)) and focus() != PKG:
         adb("shell", "input", "keyevent", "4")
-        time.sleep(1)
+        time.sleep(0.8)
         if focus() != PKG:
             launch()
         stuck += 1
@@ -181,16 +233,18 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
         screenshot(shot)
         title = next((n.get("text") for n in nodes(root) if n.get("package") == PKG and n.get("text")), "")
         screens[sig] = {"shot": shot, "title": title[:40], "reached_by": last}
+        for kind, n, detail in ui_issues(root, DENSITY):
+            k = (kind, key(n))
+            if k not in seen_issues and len(issues) < 60:
+                seen_issues.add(k)
+                issues.append({"type": kind, "element": label(n)[:40], "detail": detail, "shot": shot})
 
     done = tapped.setdefault(sig, set())
-    if len(screens) == 1 and not tapped.get("_logged"):
-        tapped["_logged"] = True
-        print(f"first screen: {len(nodes(root))} nodes, {len(clickables(root))} tappable, focus={focus()}")
     todo = [n for n in clickables(root) if key(n) not in done]
     if not todo:
         stuck += 1
-        adb("shell", "input", "keyevent", "4")  # back to the previous screen
-        time.sleep(1.2)
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(SETTLE)
         continue
 
     stuck = 0
@@ -203,8 +257,8 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
     if "EditText" in n.get("class", ""):
         adb("shell", "input", "text", "test123")
         if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-            adb("shell", "input", "keyevent", "4")  # hide keyboard
-    time.sleep(1.2)
+            adb("shell", "input", "keyevent", "4")
+    time.sleep(SETTLE)
 
     log = adb("logcat", "-b", "crash", "-d")
     if len(log) > crash_len:
@@ -215,15 +269,10 @@ while actions < MAX_ACTIONS and stuck < 8 and time.time() - start < TIME_LIMIT:
             crashes.append({"after": last, "shot": name, "log": new[-3000:]})
             launch()
 
-result = {
-    "actions": actions,
-    "seconds": round(time.time() - start),
-    "screens": list(screens.values()),
-    "crashes": crashes,
-    "anrs": anrs,
-    "trail": trail,
-}
+result = {"actions": actions, "seconds": round(time.time() - start), "screens": list(screens.values()),
+          "crashes": crashes, "anrs": anrs, "issues": issues, "trail": trail}
 with open(os.path.join(OUT, "crawler.json"), "w") as f:
     json.dump(result, f, indent=1)
-print(f"dump failures: {DUMP_FAILS}")
-print(f"Explored {len(screens)} screens with {actions} taps; {len(crashes)} crashes, {len(anrs)} ANRs")
+print(f"dump failures: {DUMP_FAILS}, fast dump: {FAST_DUMP}")
+print(f"Explored {len(screens)} screens with {actions} taps in {result['seconds']}s; "
+      f"{len(crashes)} crashes, {len(anrs)} ANRs, {len(issues)} UI issues")
